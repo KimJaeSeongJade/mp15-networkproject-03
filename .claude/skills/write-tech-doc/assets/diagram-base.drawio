@@ -1,0 +1,50 @@
+<mxfile host="drawio" compressed="false">
+  <!-- Draw.io 다이어그램 시작 파일 (write-tech-doc, visual-design-system.md 기준, standard 프리셋 800px).
+       복사해서 쓴다. 압축하지 않은 XML로 둔다 (diff·measure 가능). 쓰지 않는 예시 셀은 지운다.
+       셀 id는 의미 있는 이름으로 짓는다. 스타일 문자열은 아래 셀에서 복사한다:
+       group / card(의미 색) / external / pill(큐·이벤트) / edge-sync / edge-async / legend -->
+  <diagram id="main" name="Page-1">
+    <mxGraphModel dx="800" dy="400" grid="1" gridSize="8" page="0" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="title" value="그림 제목" style="text;html=1;align=left;verticalAlign=middle;fontSize=24;fontStyle=1;fontColor=#1F2937;fontFamily=Pretendard,Noto Sans KR,Malgun Gothic,sans-serif;" vertex="1" parent="1">
+          <mxGeometry x="32" y="32" width="400" height="32" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="group" value="그룹 이름" style="rounded=1;arcSize=12;absoluteArcSize=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1;fontColor=#1F2937;fontSize=15;fontStyle=1;align=left;verticalAlign=top;spacingLeft=20;spacingTop=10;container=1;collapsible=0;fontFamily=Pretendard,Noto Sans KR,Malgun Gothic,sans-serif;" vertex="1" parent="1">
+          <mxGeometry x="32" y="88" width="456" height="192" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="card-core" value="&lt;b&gt;핵심 요소&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px;color:#4B5563&quot;&gt;역할 한 줄&lt;/span&gt;" style="rounded=1;arcSize=8;absoluteArcSize=1;whiteSpace=wrap;html=1;fillColor=#F1ECFC;strokeColor=#7C5CD6;strokeWidth=2;fontColor=#1F2937;fontSize=17;align=left;spacingLeft=16;fontFamily=Pretendard,Noto Sans KR,Malgun Gothic,sans-serif;" vertex="1" parent="group">
+          <mxGeometry x="24" y="56" width="184" height="72" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="card-data" value="&lt;b&gt;데이터 저장소&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px;color:#4B5563&quot;&gt;PostgreSQL&lt;/span&gt;" style="rounded=1;arcSize=8;absoluteArcSize=1;whiteSpace=wrap;html=1;fillColor=#FDF3E1;strokeColor=#D18A16;strokeWidth=1.5;fontColor=#1F2937;fontSize=17;align=left;spacingLeft=16;fontFamily=Pretendard,Noto Sans KR,Malgun Gothic,sans-serif;" vertex="1" parent="group">
+          <mxGeometry x="248" y="56" width="184" height="72" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="external" value="&lt;b&gt;외부 시스템&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px;color:#4B5563&quot;&gt;외부&lt;/span&gt;" style="rounded=1;arcSize=8;absoluteArcSize=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9AA1AC;strokeWidth=1.5;dashed=1;dashPattern=6 4;fontColor=#1F2937;fontSize=17;align=left;spacingLeft=16;fontFamily=Pretendard,Noto Sans KR,Malgun Gothic,sans-serif;" vertex="1" parent="1">
+          <mxGeometry x="560" y="144" width="208" height="72" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="pill-event" value="&lt;b&gt;Event Bus&lt;/b&gt;" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#FDF3E1;strokeColor=#D18A16;strokeWidth=1.5;fontColor=#1F2937;fontSize=17;fontFamily=Pretendard,Noto Sans KR,Malgun Gothic,sans-serif;" vertex="1" parent="1">
+          <mxGeometry x="560" y="248" width="208" height="40" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="edge-sync" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#64748B;strokeWidth=1.5;endArrow=block;endFill=1;endSize=8;fontSize=14;fontColor=#4B5563;labelBackgroundColor=#FFFFFF;fontFamily=Pretendard,Noto Sans KR,Malgun Gothic,sans-serif;" edge="1" parent="1" source="card-core" target="card-data">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="edge-async" value="이벤트" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#64748B;strokeWidth=1.5;dashed=1;dashPattern=6 4;endArrow=block;endFill=1;endSize=8;fontSize=14;fontColor=#4B5563;labelBackgroundColor=#FFFFFF;fontFamily=Pretendard,Noto Sans KR,Malgun Gothic,sans-serif;" edge="1" parent="1" source="card-data" target="external">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="legend" value="━━▶ 동기 호출&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;- - -▶ 비동기 이벤트&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;┅ 외부 시스템(점선 테두리)" style="text;html=1;align=left;verticalAlign=middle;fontSize=14;fontColor=#6B7280;fontFamily=Pretendard,Noto Sans KR,Malgun Gothic,sans-serif;" vertex="1" parent="1">
+          <mxGeometry x="32" y="320" width="600" height="24" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
