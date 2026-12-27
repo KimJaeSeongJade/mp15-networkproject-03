@@ -1,0 +1,95 @@
+<!--
+프로젝트 고유 설정 (팀 공용, Git으로 공유)
+- 자동 로드되지 않는다. 규칙·스킬이 필요한 시점에 직접 읽는다.
+- "미정"은 아직 팀이 정하지 않은 값이다. Agent는 추측해서 채우지 않고 사용자에게 묻는다.
+- 인증 토큰·비밀번호·API 키를 쓰지 않는다. 팀원 이름·GitHub 로그인은 공개되므로 동의받고 적고, 이메일은 적지 않는다.
+-->
+
+# 프로젝트 설정
+
+## Git / GitHub
+| 항목 | 값 |
+|---|---|
+| 저장소 | `KimJaeSeongJade/mp15-networkproject-03` (공개) |
+| 배포 브랜치 | `main` (항상 실행되는 버전) |
+| 통합 브랜치 | `develop` (기본 작업 기준, PR 대상) |
+| 작업 브랜치 | `feature/<Issue번호>-<영문-kebab>`, 버그는 `fix/<Issue번호>-<영문-kebab>` |
+| Issue 없는 설정·문서 정리, Main Scene 배치 | `chore/<영문-kebab>`, `docs/<영문-kebab>` |
+| 병합 전략 | 작업 브랜치 → `develop`: **Squash** / `develop` → `main`: **Merge commit** |
+| PR 승인 | 1명 |
+| Issue 라벨 | `enhancement`(기능·개선) / `bug` / `documentation` |
+| 커밋 scope | `network`, `player`, `chain`, `items`, `capture`, `room`, `ui`, `account`, `art`, `unity` |
+| CI | 없음 |
+
+## 기술 스택
+| 항목 | 값 | 상태 |
+|---|---|---|
+| Unity | 6 (정확한 버전은 `ProjectSettings/ProjectVersion.txt`가 기준. 네 명 모두 같은 버전을 설치한다) | 미정 |
+| 대상 플랫폼 | Windows PC | 미정 (가정) |
+| 네트워크 | Netcode for GameObjects 2.x (3.x는 설치하지 않는다) + Unity Multiplayer Services | 미정 (추천안, 1주차 사슬 프로토타입으로 확정) |
+| 로그인·기록 저장 | 이메일 로그인 필요 | 미정 (방식) |
+| 렌더 파이프라인 | URP | 미정 (가정) |
+
+상태가 "미정"인 항목을 전제로 패키지를 설치하거나 구조를 만들기 전에 사용자에게 확인한다.
+
+## 문서
+| 정보 | 원본 |
+|---|---|
+| 게임 규칙·기획 | `docs/spec.md` |
+| 팀 작업 방법 (브랜치·Scene) | `docs/team-workflow.md` |
+| 현재 구현 | 소스코드 |
+| Agent용 설계 문서 | `docs/agent/` (필요할 때만 만든다) |
+| 할 일·진행 상황 | GitHub Issue |
+| 다이어그램 | `docs/diagrams/` (요청받았을 때만 만든다) |
+
+문서는 최소한으로 둔다. 새 문서보다 `docs/spec.md` 갱신을 우선한다.
+
+## Unity
+| 항목 | 값 |
+|---|---|
+| Unity 프로젝트 위치 | 저장소 루트 (`Assets/`, `Packages/`, `ProjectSettings/`가 루트에 있다) |
+| 콘텐츠 루트 | `Assets/_Project/` |
+| 외부 에셋 | `Assets/ThirdParty/` (수정 금지. 공개 저장소이므로 재배포가 허용된 것만 올린다) |
+| Blender 원본 | `ArtSource/` (저장소 루트, `Assets/` 밖) |
+
+```text
+Assets/_Project/
+├── Art/            # 모델·텍스처·머티리얼
+├── Audio/
+├── Prefabs/        # 기능 단위 Prefab. Main Scene에는 Prefab만 배치한다
+├── Scenes/
+│   ├── Main/       # Login, Lobby, Room, GameMain (담당자만 수정)
+│   ├── JungSeungWon/
+│   ├── ChoiSungWon/
+│   ├── LeeDongHwi/
+│   └── NohSeungHoon/
+├── Scripts/{Network,Player,Chain,Items,Capture,Room,UI,Account}
+└── Settings/
+```
+
+### 작업자별 Test Scene 매핑 (`unity-guidelines.md` 7장)
+| 이름 | GitHub 로그인 | Test Scene 폴더 |
+|---|---|---|
+| 정승원 | `jatdummy` | `JungSeungWon` |
+| 최성원 | 미정 | `ChoiSungWon` |
+| 이동휘 | 미정 | `LeeDongHwi` |
+| 노승훈 | 미정 | `NohSeungHoon` |
+
+GitHub 로그인이 "미정"이면 사용자에게 이름을 물어 폴더를 정하고, 이 표를 채우자고 제안한다.
+
+### Main Scene 담당
+| Scene | 담당 |
+|---|---|
+| `GameMain` | 정승원 (맵) |
+| `Login`, `Lobby`, `Room` | 최성원 |
+
+### 코드 담당
+| 폴더 (`Scripts/`) | 담당 |
+|---|---|
+| `Player`, `Chain` | 노승훈 |
+| `Network`, `Room`, `Account`, `UI` | 최성원 |
+| `Capture`, `Items` | 이동휘 |
+
+네트워크·세션 전체는 최성원이 맡는다. 네트워크 동작이 바뀌는 PR은 최성원이 확인하고, 최성원의 PR은 다른 팀원이 확인한다 (경계는 `project-network.md` 7장).
+
+담당은 업무 분배 초안을 따른 값이다. 팀에서 바꾸면 두 표를 고친다. 다른 사람 담당 코드를 고쳐야 하면 계획에 적고 승인받는다.

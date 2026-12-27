@@ -1,0 +1,68 @@
+# 팀 작업 방법 (브랜치·Scene)
+
+팀원 네 명이 서로의 작업을 덮어쓰지 않고 합치는 방법이다. AI도 같은 규칙을 따른다.
+
+## 1. 브랜치
+```text
+main      ← 항상 실행되는 버전 (1주차 끝, 제출 전)
+ └ develop      ← 완성된 기능을 모으는 곳. 평소 기준
+    ├ feature/12-chain-sync
+    └ fix/20-gauge-reset
+```
+
+| 브랜치 | 언제 | 합치는 방법 |
+|---|---|---|
+| `feature/번호-이름` | 기능 하나 = Issue 하나 | PR → `develop`, 1명 승인, **Squash and merge** |
+| `fix/번호-이름` | 버그 수정 | 위와 같다 |
+| `chore/이름`, `docs/이름` | 설정·문서 정리, Main Scene 배치 (Issue 없어도 된다) | `feature`와 같다 |
+| `develop` → `main` | 1주차 끝, 제출 전, 시연 전 | PR, 다 같이 실행해 본 뒤 **Create a merge commit** |
+
+- `main`과 `develop`에는 직접 Push하지 않는다.
+- 브랜치는 1~2일 안에 합칠 크기로 만든다. 오래 두면 충돌이 커진다.
+- `develop` → `main` PR은 팀장이 만들고 다른 팀원이 승인한다. Squash하면 다음에 합칠 때 충돌하므로 쓰지 않는다. 병합 뒤 **`develop` 브랜치를 지우지 않는다.**
+
+## 2. Scene
+```text
+Assets/_Project/Scenes/
+├── Main/   Login, Lobby, Room, GameMain   ← 담당자만 수정
+├── JungSeungWon/Test_JungSeungWon.unity   ← 각자 자기 것만
+├── ChoiSungWon/Test_ChoiSungWon.unity
+├── LeeDongHwi/Test_LeeDongHwi.unity
+└── NohSeungHoon/Test_NohSeungHoon.unity
+```
+
+1. 기능은 **Prefab**으로 만들고 내 Test Scene에서 시험한다.
+2. Prefab과 코드를 PR로 `develop`에 합친다.
+3. Main Scene 담당자가 Unity에서 Prefab을 배치하고, `chore/scene-gamemain`처럼 배치만 담은 브랜치로 PR을 올린다.
+
+- **AI는 GameMain을 비롯한 Main Scene을 수정하지 않는다.** 읽고 설명하거나, 어디에 무엇을 놓을지 목록으로 알려 주는 것까지만 한다.
+- Scene 파일은 두 사람이 동시에 고치면 합치기 어렵다. Main Scene을 고치기 전에 팀 채팅에 "GameMain 수정 시작", 합친 뒤 "끝"이라고 남긴다.
+- 같은 Prefab도 동시에 고치지 않는다. 큰 Prefab은 작은 Prefab으로 나눈다. 단, `NetworkObject`가 붙은 Prefab을 다른 네트워크 Prefab 안에 넣지 않는다.
+- 맵도 Prefab(`Prefabs/Map/`)으로 만든다. 그러면 GameMain을 열지 않고 내 Test Scene에 맵을 놓고 시험할 수 있다.
+- NetworkManager가 든 시작용 Prefab은 처음 접속하는 Main Scene 한 곳과 개인 Test Scene에만 둔다. `Room`과 `GameMain`에 또 넣으면 두 개가 생길 수 있다.
+- 네트워크 테스트를 할 Scene은 Build Profiles의 Scene List에 있어야 한다. 처음 세팅할 때 **한 사람이** Main 4개와 개인 Test Scene 4개를 한 번에 등록한다. 각자 따로 등록하면 충돌한다. 제출용 빌드에서는 개인 Scene의 체크를 끈다.
+
+### Main Scene 담당
+`GameMain` 정승원 · `Login`·`Lobby`·`Room` 최성원
+
+## 3. 함께 쓰는 파일
+아래 파일은 바꾸기 전에 팀 채팅에 알리고, 그 변경만 담은 PR로 바로 합친다.
+- `Packages/manifest.json`, `Packages/packages-lock.json` (패키지)
+- `ProjectSettings/` (태그, 레이어, Scene List)
+
+Network Prefabs 목록은 새 네트워크 Prefab과 **같은 PR**에 넣는다. 충돌하면 양쪽 항목을 모두 남긴다.
+
+**이 저장소는 누구나 볼 수 있다.** 한 번 Push한 것은 지워도 기록에 남는다. 재배포가 허용되지 않은 유료·스토어 에셋과 비밀번호·키를 올리지 않는다. 키를 올렸다면 그 키를 바로 폐기한다.
+
+## 4. 하루 흐름
+1. Unity를 닫거나 저장하고 `develop`을 최신으로 받는다.
+2. Claude Code에서 `/start-issue 12`로 시작한다.
+3. 계획을 읽고 승인한다. (첫 번째 확인)
+4. 내 Test Scene에서 직접 실행해 본다. 네트워크 기능은 두 명 이상을 띄운다.
+5. 결과가 맞으면 `/create-pr 12`로 올린다. (두 번째 확인)
+6. 다른 팀원이 보고 승인한 뒤 Squash and merge한다. 네트워크 동작이 바뀌는 PR은 최성원이 본다. 자기 PR은 자기가 승인할 수 없다.
+7. 병합되면 `git switch develop`, `git pull`을 하고 다음 작업은 새 브랜치에서 시작한다.
+
+**승인하기 전에 볼 것:** 대상이 `develop`인지, Main Scene이나 남의 Scene이 섞이지 않았는지, `.meta`가 함께 있는지, 실행해 본 결과가 적혀 있는지.
+
+**충돌이 나면** ("This branch has conflicts") 혼자 해결하지 말고 그 파일을 고친 사람과 함께 본다. Scene·Prefab은 한쪽 버전을 고른 뒤 Unity에서 다시 작업한다.

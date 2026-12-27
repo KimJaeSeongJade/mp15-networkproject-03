@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400" viewBox="0 0 800 400" role="img">
+  <!-- SVG 다이어그램 시작 파일 (write-tech-doc, visual-design-system.md 기준, standard 프리셋 800px).
+       복사해서 쓴다. 클래스는 토큰 이름과 같다. 쓰지 않는 예시 요소는 지운다.
+       wide(960)·narrow(640) 프리셋이면 width·viewBox와 .t-* 글자 크기만 바꾼다. -->
+  <title>그림 제목</title>
+  <style>
+    text { font-family: Pretendard, "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", "Segoe UI", sans-serif; fill: #1F2937; }
+    .t-title { font-size: 24px; font-weight: 700; }
+    .t-group { font-size: 15px; font-weight: 600; }
+    .t-name  { font-size: 17px; font-weight: 600; }
+    .t-desc  { font-size: 14px; fill: #4B5563; }
+    .t-label { font-size: 14px; fill: #4B5563; }
+    .t-legend { font-size: 14px; fill: #6B7280; }
+    .t-on-strong { fill: #FFFFFF; font-weight: 700; }
+
+    .canvas { fill: #FFFFFF; }
+    .group  { fill: #F8FAFC; stroke: #CBD5E1; stroke-width: 1; }
+    .boundary { fill: none; stroke: #9AA1AC; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .blue   { fill: #EAF2FE; stroke: #2F6FDB; stroke-width: 1.5; }
+    .green  { fill: #E7F6EC; stroke: #2E9D5B; stroke-width: 1.5; }
+    .purple { fill: #F1ECFC; stroke: #7C5CD6; stroke-width: 1.5; }
+    .amber  { fill: #FDF3E1; stroke: #D18A16; stroke-width: 1.5; }
+    .red    { fill: #FDECEC; stroke: #D64545; stroke-width: 1.5; }
+    .gray   { fill: #F3F4F6; stroke: #9AA1AC; stroke-width: 1; }
+    .external { fill: #FFFFFF; stroke: #9AA1AC; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .core   { stroke-width: 2; }
+
+    .edge       { fill: none; stroke: #64748B; stroke-width: 1.5; marker-end: url(#arrow); }
+    .edge-async { stroke-dasharray: 6 4; }
+    .edge-ok    { stroke: #2E9D5B; marker-end: url(#arrow-green); }
+    .edge-fail  { stroke: #D64545; marker-end: url(#arrow-red); }
+    .label-bg   { fill: #FFFFFF; }
+    .badge      { fill: #1F2937; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#64748B"/></marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2E9D5B"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#D64545"/></marker>
+  </defs>
+
+  <rect class="canvas" width="800" height="400"/>
+  <text class="t-title" x="32" y="56">그림 제목</text>
+
+  <!-- 그룹 컨테이너: 그룹명은 왼쪽 위, 안쪽 여백 상단 40·좌우 16~24. 선이 그룹명 줄(y+0~40)을 지나가지 않게 배치한다 -->
+  <g id="group-example">
+    <rect class="group" x="32" y="88" width="456" height="192" rx="12"/>
+    <text class="t-group" x="52" y="116">그룹 이름</text>
+
+    <!-- 카드: 이름 + 설명 한 줄. 안쪽 여백 상하 12·좌우 16 -->
+    <g id="card-a">
+      <rect class="purple core" x="56" y="144" width="184" height="72" rx="8"/>
+      <text class="t-name" x="72" y="174">핵심 요소</text>
+      <text class="t-desc" x="72" y="198">역할 한 줄</text>
+    </g>
+    <g id="card-b">
+      <rect class="amber" x="280" y="144" width="184" height="72" rx="8"/>
+      <text class="t-name" x="296" y="174">데이터 저장소</text>
+      <text class="t-desc" x="296" y="198">PostgreSQL</text>
+    </g>
+  </g>
+
+  <!-- 외부 시스템: 흰 채움 + 점선 -->
+  <g id="external-example">
+    <rect class="external" x="560" y="144" width="208" height="72" rx="8"/>
+    <text class="t-name" x="576" y="174">외부 시스템</text>
+    <text class="t-desc" x="576" y="198">외부</text>
+  </g>
+
+  <!-- 연결선: 직각 경로, 도형 테두리에 닿게. 라벨은 흰 배경 위 -->
+  <path class="edge" d="M240,180 H280"/>
+  <path class="edge edge-async" d="M464,180 H560"/>
+  <rect class="label-bg" x="496" y="150" width="56" height="20" rx="10"/>
+  <text class="t-label" x="524" y="165" text-anchor="middle">이벤트</text>
+
+  <!-- 순서 번호 -->
+  <circle class="badge" cx="48" cy="320" r="12"/>
+  <text class="t-label t-on-strong" x="48" y="325" text-anchor="middle">1</text>
+
+  <!-- 범례: 그림에 실제로 쓴 것만 -->
+  <g id="legend">
+    <path class="edge" d="M32,368 H72"/><text class="t-legend" x="80" y="373">동기 호출</text>
+    <path class="edge edge-async" d="M176,368 H216"/><text class="t-legend" x="224" y="373">비동기 이벤트</text>
+    <rect class="external" x="344" y="360" width="24" height="16" rx="3"/><text class="t-legend" x="376" y="373">외부 시스템</text>
+  </g>
+</svg>
