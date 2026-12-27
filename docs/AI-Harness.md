@@ -29,7 +29,7 @@ docs/
 
 ## 2. 팀원 처음 설정 (각자 한 번)
 1. GitHub 초대를 수락한다.
-2. Git, GitHub CLI, GitHub Desktop, Claude Code, Unity `6000.3.31f1`을 설치한다. Git LFS는 Git for Windows에 들어 있다. 설치한 뒤에는 PowerShell을 새로 연다.
+2. Git, GitHub CLI, GitHub Desktop, Claude Code, Unity `6000.3.9f1`을 설치한다. Git LFS는 Git for Windows에 들어 있다. 설치한 뒤에는 PowerShell을 새로 연다.
    ```powershell
    winget install --id Git.Git
    winget install --id GitHub.cli

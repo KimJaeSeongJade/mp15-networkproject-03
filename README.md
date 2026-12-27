@@ -32,7 +32,7 @@
 ## 팀원 초기 세팅 (1회)
 1. `docs/AI-Harness.md` 2장대로 프로그램을 설치하고 `git lfs install` 및 `gh auth login`을 먼저 실행합니다. (LFS를 먼저 켜야 그림·모델이 제대로 받아집니다)
 2. 저장소 Clone 후 `develop` 브랜치로 전환합니다.
-3. Unity `6000.3.31f1`을 설치합니다. Unity 프로젝트는 `develop`에 올라온 뒤에 엽니다. 각자 새로 만들지 않습니다.
+3. Unity `6000.3.9f1`을 설치합니다. Unity 프로젝트는 `develop`에 올라온 뒤에 엽니다. 각자 새로 만들지 않습니다.
 4. `.claude/project-config.md`에서 `미정` 항목과 담당 표를 확인합니다.
 5. 개인 메모·로컬 권한은 Git 제외 파일(`CLAUDE.local.md`, `.claude/settings.local.json`)에 둡니다.
 
