@@ -136,3 +136,17 @@ crashlytics-build.properties
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Claude Code personal settings
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Blender backups outside Assets
+*.blend1
+
+# Secrets
+.env
+.env.*
+*serviceAccount*.json
+*service-account*.json
+*firebase-adminsdk*.json
