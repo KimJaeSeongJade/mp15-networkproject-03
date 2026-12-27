@@ -24,7 +24,7 @@
 ## 기술 스택
 | 항목 | 값 | 상태 |
 |---|---|---|
-| Unity | `6000.3.31f1` (6.3 LTS). 네 명 모두 같은 버전을 설치한다. 프로젝트가 올라온 뒤에는 `ProjectSettings/ProjectVersion.txt`가 기준 | 확정 |
+| Unity | `6000.3.9f1` (6.3 LTS). 네 명 모두 같은 버전을 설치한다. 프로젝트가 올라온 뒤에는 `ProjectSettings/ProjectVersion.txt`가 기준 | 확정 |
 | 대상 플랫폼 | Windows PC | 확정 |
 | 네트워크 | Netcode for GameObjects 2.x (3.x는 설치하지 않는다) + Unity Multiplayer Services, **Distributed Authority** | 확정 (1주차 검증) |
 | 사슬 | 각자 자기 캐릭터를 움직이고 짝과의 거리 제한을 로컬에서 계산 | 확정 (1주차 검증) |
