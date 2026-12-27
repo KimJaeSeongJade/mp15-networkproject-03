@@ -41,7 +41,7 @@ docs/
    git config --global user.email "내 noreply 주소"
    gh auth login
    ```
-4. 저장소를 Clone하고 `develop`으로 이동한다. 기본 브랜치가 `main`이라 Clone한 직후에는 `main`이 열린다. `Assets` 폴더가 안 보이면 아직 `main`이다.
+4. 저장소를 Clone하고 `develop`으로 이동한다. 기본 브랜치가 `main`이라 Clone한 직후에는 `main`이 열린다. `main`은 가끔만 합쳐서 옛날 버전일 수 있으므로, 작업하기 전에 현재 브랜치 이름이 `develop`인지 확인한다.
    - GitHub Desktop: **File → Clone repository**에서 저장소를 고른 뒤, **Current Branch**에서 `develop`을 고른다.
    - 명령어:
    ```powershell

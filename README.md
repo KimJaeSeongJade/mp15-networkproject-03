@@ -23,18 +23,21 @@
 │   ├── rules/                   # 행동 원칙, C# 컨벤션, 네트워크, Unity, 문서 전략
 │   ├── skills/                  # start-issue, create-pr, issue-workflow, git-workflow, blender, write-tech-doc
 │   └── templates/               # 작업지시서, Agent 설계 문서 템플릿
-└── docs/
-    ├── spec.md                  # 게임 규칙 원본
-    ├── team-workflow.md         # 브랜치·Scene 협업 절차
-    └── AI-Harness.md            # 상세 세팅·도구·승인 루프 가이드
+├── docs/
+│   ├── spec.md                  # 게임 규칙 원본
+│   ├── team-workflow.md         # 브랜치·Scene 협업 절차
+│   └── AI-Harness.md            # 상세 세팅·도구·승인 루프 가이드
+└── tools/
+    └── check-setup.ps1          # 팀원 PC 준비 상태 확인
 ```
 
 ## 팀원 초기 세팅 (1회)
 1. `docs/AI-Harness.md` 2장대로 프로그램을 설치하고 `git lfs install` 및 `gh auth login`을 먼저 실행합니다. (LFS를 먼저 켜야 그림·모델이 제대로 받아집니다)
-2. 저장소 Clone 후 `develop` 브랜치로 전환합니다.
-3. Unity `6000.3.9f1`을 설치합니다. `develop`으로 옮긴 뒤 Unity Hub에서 이 폴더를 엽니다. 프로젝트를 새로 만들지 않습니다.
-4. `.claude/project-config.md`에서 `미정` 항목과 담당 표를 확인합니다.
-5. 개인 메모·로컬 권한은 Git 제외 파일(`CLAUDE.local.md`, `.claude/settings.local.json`)에 둡니다.
+2. 저장소 Clone 후 `develop` 브랜치로 전환합니다. `main`이 먼저 열리지만 작업은 `develop`에서 시작합니다.
+3. 저장소 폴더에서 `powershell -ExecutionPolicy Bypass -File tools\check-setup.ps1`을 실행해 PC 준비 상태를 확인합니다. `[필요]`가 나오면 안내대로 고칩니다.
+4. Unity `6000.3.9f1`을 설치합니다. `develop`으로 옮긴 뒤 Unity Hub에서 이 폴더를 엽니다. 프로젝트를 새로 만들지 않습니다.
+5. `.claude/project-config.md`에서 `미정` 항목과 담당 표를 확인합니다.
+6. 개인 메모·로컬 권한은 Git 제외 파일(`CLAUDE.local.md`, `.claude/settings.local.json`)에 둡니다.
 
 ## 일상 개발 루프
 1. **시작:** `/start-issue <번호>`로 이슈와 `docs/spec.md`의 관련 장, 완성 기준을 읽고 최신 `develop`에서 작업 브랜치를 만듭니다.
