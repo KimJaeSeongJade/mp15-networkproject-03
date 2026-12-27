@@ -49,9 +49,13 @@ docs/
    cd mp15-networkproject-03
    git switch develop
    ```
-5. `develop`으로 옮긴 뒤 Unity Hub → Add → Add project from disk로 이 폴더를 연다. 프로젝트를 새로 만들지 않는다.
-6. 같은 폴더에서 `claude`를 실행하고, 폴더를 신뢰하는지 물으면 확인한 뒤 허용한다.
-7. `.claude/project-config.md` 매핑 표에 내 GitHub 로그인이 있는지 본다. "미정"이면 팀장에게 알려 준다.
+5. 저장소 폴더에서 준비가 끝났는지 확인한다. 확인만 하고 아무것도 바꾸지 않는다. `[필요]`가 나오면 안내대로 고치고 다시 실행한다.
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File tools\check-setup.ps1
+   ```
+6. `develop`으로 옮긴 뒤 Unity Hub → Add → Add project from disk로 이 폴더를 연다. 프로젝트를 새로 만들지 않는다. 처음 열 때는 패키지를 받느라 몇 분 걸린다.
+7. 같은 폴더에서 `claude`를 실행하고, 폴더를 신뢰하는지 물으면 확인한 뒤 허용한다.
+8. `.claude/project-config.md` 매핑 표에 내 GitHub 로그인이 있는지 본다. "미정"이면 팀장에게 알려 준다.
 
 그림이 깨져 보이면 `git lfs install` 후 `git lfs pull`을 실행한다.
 
