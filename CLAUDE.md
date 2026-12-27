@@ -36,7 +36,7 @@
 - 공통 규칙 파일이 아니라 이 문서, `.claude/project-config.md`, `.claude/rules/project-*.md`에 프로젝트 고유 규칙을 둔다.
 
 ## 필수 안전 규칙 (스킬 미로드 시에도 적용)
-- **브랜치:** `main`·`develop`에 직접 커밋·Push하지 않는다. 최신 `develop`에서 `feature/<Issue번호>-<영문-kebab>`으로 만든다. PR 대상은 `develop`이다. PR 병합은 사람이 한다.
+- **브랜치:** `main`·`develop`에 직접 커밋·Push하지 않는다. 최신 `develop`에서 만든다. 기능은 `feature/<Issue번호>-<영문-kebab>`, 버그 수정은 `fix/<Issue번호>-<영문-kebab>`, Issue 없는 설정·Main Scene 배치는 `chore/<영문-kebab>`, 문서 정리는 `docs/<영문-kebab>`이다. PR 대상은 `develop`이다. PR 병합은 사람이 한다.
 - **Scene:** `Assets/_Project/Scenes/Main/`(GameMain 포함)과 다른 팀원의 Scene은 **수정·저장하지 않는다.** 기능은 Prefab과 내 개인 Scene에서 만든다. Main Scene 배치는 담당자가 Unity Editor에서 직접 한다 (`unity-guidelines.md` 7장).
 - **Unity YAML:** `.unity`·`.prefab`·`.meta`를 텍스트로 편집하지 않는다. 셸 명령(`sed` 등)으로 우회하지도 않는다.
 - **커밋:** `type(scope): 설명` (예: `feat(chain): 사슬 길이 제한 추가`). `[feat]` 형식은 쓰지 않는다.
