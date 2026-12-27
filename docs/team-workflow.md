@@ -51,7 +51,7 @@ Assets/_Project/Scenes/
 - `ProjectSettings/` (태그, 레이어, Scene List)
 - `Assets/_Project/Settings/InputSystem_Actions.inputactions` (입력 키)
 
-네트워크 패키지 설치와 Unity Cloud 프로젝트 연결은 **한 사람이 PR 하나로 먼저** 올린다. 나머지는 병합된 뒤 받기만 한다. 각자 설치하거나 다른 Cloud 프로젝트에 연결하면 충돌하고 서로 접속할 수 없다. 입력 키도 필요한 것을 모아 한 번에 추가한다 (레디용 `R` 키가 아직 없다).
+네트워크 패키지와 Unity Cloud 프로젝트 연결은 이미 들어 있다. 프로젝트를 열면 자동으로 받아지므로 **따로 설치하거나 버전을 올리지 않고, 다른 Cloud 프로젝트에 연결하지 않는다.** 바꾸면 충돌하고 서로 접속할 수 없다. 입력 키도 필요한 것을 모아 한 번에 추가한다 (레디용 `R` 키가 아직 없다).
 
 Network Prefabs 목록은 새 네트워크 Prefab과 **같은 PR**에 넣는다. 충돌하면 양쪽 항목을 모두 남긴다.
 
