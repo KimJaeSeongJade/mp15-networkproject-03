@@ -26,10 +26,11 @@
 |---|---|---|
 | Unity | `6000.3.9f1` (6.3 LTS). 네 명 모두 같은 버전을 설치한다. `ProjectSettings/ProjectVersion.txt`가 기준 | 확정 |
 | 대상 플랫폼 | Windows PC | 확정 |
-| 네트워크 | Netcode for GameObjects 2.x (3.x는 설치하지 않는다) + Unity Multiplayer Services, **Distributed Authority** | 확정 (시험 필요) |
+| 네트워크 | Netcode for GameObjects `2.14.0` (3.x로 올리지 않는다) + Multiplayer Services `2.6.0`, **Distributed Authority** | 확정 (시험 필요) |
 | 사슬 | 각자 자기 캐릭터를 움직이고 짝과의 거리 제한을 로컬에서 계산 | 확정 (시험 필요) |
 | 로그인 | Firebase Authentication 이메일 로그인 | 확정 (시험 필요) |
-| 기록 저장 | Unity Cloud Save | 확정 (시험 필요) |
+| 기록 저장 | Unity Cloud Save `3.4.2` | 확정 (시험 필요) |
+| 멀티 테스트 | Multiplayer Play Mode `2.0.2` (한 PC에서 최대 4명) | 확정 |
 | 렌더 파이프라인 | URP | 확정 |
 
 - **확정 (시험 필요)**: 이 방식으로 만들되, 작은 시험을 먼저 통과한 뒤 큰 구조를 만든다. 시험에 실패하면 임의로 바꾸지 말고 결과와 대안을 팀에 알린다.
@@ -37,7 +38,7 @@
 - Firebase 로그인과 Unity 서비스(세션, Cloud Save)의 계정은 Unity Authentication의 OpenID Connect로 연결한다. 같은 시험에서 확인한다.
 - 호스트 이어받기가 안 되면 "호스트가 나가면 경기를 끝내고 로비로 이동"을 대안으로 삼는다.
 - Firebase 앱 설정 파일(`google-services.json`, `google-services-desktop.json`)은 저장소에 올려 함께 쓴다. **서비스 계정 키는 절대 올리지 않는다.** SDK를 커밋하기 전에 100MB가 넘는 파일이 있는지 확인한다.
-- 패키지 설치는 확정 항목이어도 사용자 승인을 받는다. 네트워크 패키지 설치와 Unity Cloud 연결은 한 사람이 PR 하나로 먼저 올린다 (`docs/team-workflow.md` 3장).
+- 패키지 설치는 확정 항목이어도 사용자 승인을 받는다. 위 표의 네트워크 패키지와 Unity Cloud 연결은 이미 들어 있다 (`docs/team-workflow.md` 3장). Firebase는 아직 없다.
 
 ## 문서
 | 정보 | 원본 |
