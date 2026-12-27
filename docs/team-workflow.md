@@ -62,6 +62,7 @@ Network Prefabs 목록은 새 네트워크 Prefab과 **같은 PR**에 넣는다.
 5. 결과가 맞으면 `/create-pr 12`로 올린다. (두 번째 확인)
 6. 다른 팀원이 보고 승인한 뒤 Squash and merge한다. 네트워크 동작이 바뀌는 PR은 최성원이 본다. 자기 PR은 자기가 승인할 수 없다.
 7. 병합되면 `git switch develop`, `git pull`을 하고 다음 작업은 새 브랜치에서 시작한다.
+   - GitHub Desktop: **Current Branch**에서 `develop`을 고르고 **Fetch origin**을 누른 뒤, **Pull origin**이 나타나면 누른다.
 
 **승인하기 전에 볼 것:** 대상이 `develop`인지, Main Scene이나 남의 Scene이 섞이지 않았는지, `.meta`가 함께 있는지, 실행해 본 결과가 적혀 있는지.
 
