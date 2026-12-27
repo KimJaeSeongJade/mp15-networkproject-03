@@ -4,7 +4,7 @@
 
 ## 1. 브랜치
 ```text
-main      ← 항상 실행되는 버전 (1주차 끝, 제출 전)
+main      ← 항상 실행되는 버전
  └ develop      ← 완성된 기능을 모으는 곳. 평소 기준
     ├ feature/12-chain-sync
     └ fix/20-gauge-reset
@@ -15,11 +15,11 @@ main      ← 항상 실행되는 버전 (1주차 끝, 제출 전)
 | `feature/번호-이름` | 기능 하나 = Issue 하나 | PR → `develop`, 1명 승인, **Squash and merge** |
 | `fix/번호-이름` | 버그 수정 | 위와 같다 |
 | `chore/이름`, `docs/이름` | 설정·문서 정리, Main Scene 배치 (Issue 없어도 된다) | `feature`와 같다 |
-| `develop` → `main` | 1주차 끝, 제출 전, 시연 전 | PR, 다 같이 실행해 본 뒤 **Create a merge commit** |
+| `develop` → `main` | 끝까지 플레이되는 것을 함께 확인했을 때 | PR, **Create a merge commit** |
 
 - `main`과 `develop`에는 직접 Push하지 않는다.
-- 브랜치는 1~2일 안에 합칠 크기로 만든다. 오래 두면 충돌이 커진다.
-- `develop` → `main` PR은 팀장이 만들고 다른 팀원이 승인한다. Squash하면 다음에 합칠 때 충돌하므로 쓰지 않는다. 병합 뒤 **`develop` 브랜치를 지우지 않는다.**
+- 브랜치는 혼자 확인할 수 있는 기능 하나 크기로 만든다. 오래 두면 충돌이 커진다.
+- `develop` → `main` PR은 팀장(정승원)이 만들고 다른 팀원이 승인한다. Squash하면 다음에 합칠 때 충돌하므로 쓰지 않는다. 병합 뒤 **`develop` 브랜치를 지우지 않는다.**
 
 ## 2. Scene
 ```text
@@ -39,8 +39,8 @@ Assets/_Project/Scenes/
 - Scene 파일은 두 사람이 동시에 고치면 합치기 어렵다. Main Scene을 고치기 전에 팀 채팅에 "GameMain 수정 시작", 합친 뒤 "끝"이라고 남긴다.
 - 같은 Prefab도 동시에 고치지 않는다. 큰 Prefab은 작은 Prefab으로 나눈다. 단, `NetworkObject`가 붙은 Prefab을 다른 네트워크 Prefab 안에 넣지 않는다.
 - 맵도 Prefab(`Prefabs/Map/`)으로 만든다. 그러면 GameMain을 열지 않고 내 Test Scene에 맵을 놓고 시험할 수 있다.
-- NetworkManager가 든 시작용 Prefab은 처음 접속하는 Main Scene 한 곳과 개인 Test Scene에만 둔다. `Room`과 `GameMain`에 또 넣으면 두 개가 생길 수 있다.
-- 네트워크 테스트를 할 Scene은 Build Profiles의 Scene List에 있어야 한다. 처음 세팅할 때 **한 사람이** Main 4개와 개인 Test Scene 4개를 한 번에 등록한다. 각자 따로 등록하면 충돌한다. 제출용 빌드에서는 개인 Scene의 체크를 끈다.
+- NetworkManager가 든 시작용 Prefab은 `Login`과 개인 Test Scene에만 둔다. `Login`으로 돌아왔을 때 이미 있으면 새로 생긴 쪽을 지운다. `Lobby`, `Room`, `GameMain`에 또 넣으면 두 개가 생길 수 있다.
+- 네트워크 테스트를 할 Scene은 Build Profiles의 Scene List에 있어야 한다. Main 4개와 개인 Test Scene 4개는 이미 등록되어 있다. 각자 따로 바꾸면 충돌한다. 제출용 빌드에서는 개인 Scene의 체크를 끈다.
 
 ### Main Scene 담당
 `GameMain`·`Login`·`Lobby` 정승원 · `Room` 최성원
@@ -49,6 +49,9 @@ Assets/_Project/Scenes/
 아래 파일은 바꾸기 전에 팀 채팅에 알리고, 그 변경만 담은 PR로 바로 합친다.
 - `Packages/manifest.json`, `Packages/packages-lock.json` (패키지)
 - `ProjectSettings/` (태그, 레이어, Scene List)
+- `Assets/_Project/Settings/InputSystem_Actions.inputactions` (입력 키)
+
+네트워크 패키지 설치와 Unity Cloud 프로젝트 연결은 **한 사람이 PR 하나로 먼저** 올린다. 나머지는 병합된 뒤 받기만 한다. 각자 설치하거나 다른 Cloud 프로젝트에 연결하면 충돌하고 서로 접속할 수 없다. 입력 키도 필요한 것을 모아 한 번에 추가한다 (레디용 `R` 키가 아직 없다).
 
 Network Prefabs 목록은 새 네트워크 Prefab과 **같은 PR**에 넣는다. 충돌하면 양쪽 항목을 모두 남긴다.
 
@@ -58,12 +61,18 @@ Network Prefabs 목록은 새 네트워크 Prefab과 **같은 PR**에 넣는다.
 1. Unity를 닫거나 저장하고 `develop`을 최신으로 받는다.
 2. Claude Code에서 `/start-issue 12`로 시작한다.
 3. 계획을 읽고 승인한다. (첫 번째 확인)
-4. 내 Test Scene에서 직접 실행해 본다. 네트워크 기능은 두 명 이상을 띄운다.
-5. 결과가 맞으면 `/create-pr 12`로 올린다. (두 번째 확인)
+4. 내 Test Scene에서 직접 실행해 본다. 네트워크 기능은 두 명 이상을 띄운다. 한 PC에서는 Multiplayer Play Mode로 띄울 수 있다.
+5. 결과가 맞으면 `/create-pr 12`로 올린다. (두 번째 확인) 웹이나 GitHub Desktop에서 PR을 직접 만들 때는 대상(base)을 **`develop`으로 바꾼다.** 기본값은 `main`이다.
 6. 다른 팀원이 보고 승인한 뒤 Squash and merge한다. 네트워크 동작이 바뀌는 PR은 최성원이 본다. 자기 PR은 자기가 승인할 수 없다.
-7. 병합되면 `git switch develop`, `git pull`을 하고 다음 작업은 새 브랜치에서 시작한다.
+   - 고쳐 달라는 의견을 받으면 같은 브랜치에서 고치고 `/create-pr 12`를 다시 실행한다. 새 PR을 만들지 않는다.
+7. 병합한 뒤 Issue를 닫는다. 기본 브랜치가 `main`이라 자동으로 닫히지 않는다. GitHub에서 **Close issue**를 누르거나 Claude에게 "Issue 12번 병합했어"라고 말한다.
+8. 병합되면 `git switch develop`, `git pull`을 하고 다음 작업은 새 브랜치에서 시작한다.
    - GitHub Desktop: **Current Branch**에서 `develop`을 고르고 **Fetch origin**을 누른 뒤, **Pull origin**이 나타나면 누른다.
 
-**승인하기 전에 볼 것:** 대상이 `develop`인지, Main Scene이나 남의 Scene이 섞이지 않았는지, `.meta`가 함께 있는지, 실행해 본 결과가 적혀 있는지.
+**승인하기 전에 볼 것:** 대상이 `develop`인지, Main Scene이나 남의 Scene이 섞이지 않았는지, `.meta`가 함께 있는지, 완료조건마다 확인한 결과가 적혀 있는지.
 
-**충돌이 나면** ("This branch has conflicts") 혼자 해결하지 말고 그 파일을 고친 사람과 함께 본다. Scene·Prefab은 한쪽 버전을 고른 뒤 Unity에서 다시 작업한다.
+**충돌이 나면** ("This branch has conflicts") 혼자 해결하지 말고 그 파일을 고친 사람과 함께 본다.
+1. Unity에서 저장하고 닫는다.
+2. Claude에게 "이 브랜치의 PR 충돌을 확인하고 `develop`을 내 브랜치에 합쳐줘"라고 말한다.
+3. 코드는 양쪽 내용을 보고 합친다. Scene·Prefab은 어느 쪽을 남길지 정하고, 빠진 쪽은 Unity에서 다시 작업한다. **GitHub 웹 편집기로 Scene·Prefab을 고치지 않는다.**
+4. Unity에서 실행해 확인한 뒤 `/create-pr 12`로 다시 올린다.

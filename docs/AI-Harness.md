@@ -34,8 +34,14 @@ docs/
    winget install --id Git.Git
    winget install --id GitHub.cli
    ```
-3. `git lfs install`과 `gh auth login`을 실행한다. 순서가 중요하다. LFS를 먼저 켜야 그림·모델이 제대로 받아진다.
-4. 저장소를 Clone하고 `develop`으로 이동한다.
+3. 아래를 순서대로 실행한다. LFS를 먼저 켜야 그림·모델이 제대로 받아진다. 이메일은 GitHub **Settings → Emails**에 보이는 `...@users.noreply.github.com` 주소를 쓴다. 공개 저장소라 개인 이메일을 쓰면 커밋 기록에 남는다.
+   ```powershell
+   git lfs install
+   git config --global user.name "내 GitHub 로그인"
+   git config --global user.email "내 noreply 주소"
+   gh auth login
+   ```
+4. 저장소를 Clone하고 `develop`으로 이동한다. 기본 브랜치가 `main`이라 Clone한 직후에는 `main`이 열린다. `Assets` 폴더가 안 보이면 아직 `main`이다.
    - GitHub Desktop: **File → Clone repository**에서 저장소를 고른 뒤, **Current Branch**에서 `develop`을 고른다.
    - 명령어:
    ```powershell
@@ -43,7 +49,7 @@ docs/
    cd mp15-networkproject-03
    git switch develop
    ```
-5. Unity 프로젝트가 `develop`에 올라온 뒤에 Unity Hub → Add → Add project from disk로 이 폴더를 연다. 올라오기 전에는 건너뛰고, 각자 새로 만들지 않는다.
+5. `develop`으로 옮긴 뒤 Unity Hub → Add → Add project from disk로 이 폴더를 연다. 프로젝트를 새로 만들지 않는다.
 6. 같은 폴더에서 `claude`를 실행하고, 폴더를 신뢰하는지 물으면 확인한 뒤 허용한다.
 7. `.claude/project-config.md` 매핑 표에 내 GitHub 로그인이 있는지 본다. "미정"이면 팀장에게 알려 준다.
 
@@ -76,10 +82,11 @@ docs/
 
 ## 5. AI에게 일을 맡기는 순서
 1. `/start-issue 12` 또는 "점령 게이지 만들어줘"라고 말한다.
-2. AI가 `docs/spec.md`를 읽고 계획을 보여 준다. 맞으면 승인한다. **(첫 번째 확인)**
+2. AI가 `docs/spec.md`의 규칙과 완성 기준을 읽고, 완료조건이 든 계획을 보여 준다. 맞으면 승인한다. **(첫 번째 확인)**
 3. AI가 구현하면 내 Test Scene에서 직접 실행해 본다. 네트워크 기능은 두 명 이상을 띄운다.
 4. `/create-pr 12`를 실행한다. 포함될 파일을 보고 승인하면 커밋·Push·PR까지 한 번에 한다. **(두 번째 확인)**
-5. 팀원이 확인하고 병합한다. AI는 병합하지 않는다.
+5. 팀원이 확인하고 병합한다. AI는 병합하지 않는다. 고쳐 달라는 의견을 받으면 같은 브랜치에서 고치고 `/create-pr 12`를 다시 실행한다. 기존 PR에 이어서 올라간다.
+6. 병합한 뒤 "Issue 12번 병합했어"라고 말하면 AI가 병합을 확인하고, 승인받아 Issue를 닫는다.
 
 명령을 실행해도 되는지 묻는 권한 창은 이 두 번의 확인과 별개로 뜰 수 있다.
 

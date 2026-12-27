@@ -143,3 +143,10 @@ CLAUDE.local.md
 
 # Blender backups outside Assets
 *.blend1
+
+# Secrets
+.env
+.env.*
+*serviceAccount*.json
+*service-account*.json
+*firebase-adminsdk*.json

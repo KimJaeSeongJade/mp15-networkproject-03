@@ -12,7 +12,7 @@ disable-model-invocation: false
 ## 1. 브랜치 역할
 | 브랜치 | 역할 |
 | --- | --- |
-| `main` | 항상 실행되는 버전. `develop`에서 PR로만 반영 (1주차 끝, 시연·제출 전) |
+| `main` | 항상 실행되는 버전. `develop`에서 PR로만 반영 (끝까지 플레이되는 것을 함께 확인했을 때) |
 | `develop` | 기능을 모으고 함께 확인하는 기준 브랜치. 작업 브랜치에서 PR로 병합 |
 | `feature/<Issue번호>-<이름>`, `fix/<Issue번호>-<이름>` | Issue 단위 작업 브랜치. **최신 `develop`에서 분기** |
 | `chore/<이름>`, `docs/<이름>` | Issue 없이 하는 설정·규칙·문서 정리, 담당자의 Main Scene 배치 (`issue-workflow` 2장 예외) |
@@ -147,15 +147,15 @@ Refs #20
 ## 5. PR 정책
 - 작업 PR: `feature/…`·`fix/…`·`chore/…`·`docs/…` → `develop`. PR을 만들 때 대상 브랜치를 `--base develop`으로 명시한다.
 - 통합 PR: `develop` → `main` (함께 실행해 본 뒤 별도 요청 시)
-- PR 본문에 관련 Issue(`Closes #번호`, 일부만 끝났으면 `Refs #번호`), 변경사항, 테스트 방법, 검증 결과(실행/미실행, 멀티 검증 여부), 바뀐 Scene·Prefab 목록, Main Scene 배치 요청(해당 시)을 적는다.
-- `Closes`는 PR이 저장소 **기본 브랜치**에 병합될 때만 Issue를 닫는다. 기본 브랜치가 `develop`이 아니면 병합 후 사람이 닫는다.
+- PR 본문에 관련 Issue(`Closes #번호`, 일부만 끝났으면 `Refs #번호`), 변경사항, 테스트 방법, 완료조건별 검증 결과(확인함/확인 못 함, 멀티 검증 여부), 바뀐 Scene·Prefab 목록, Main Scene 배치 요청(해당 시)을 적는다.
+- `Closes`는 PR이 저장소 **기본 브랜치**에 병합될 때만 Issue를 닫는다. 이 저장소의 기본 브랜치는 `main`이라 `develop`에 병합해도 닫히지 않는다. 병합 후 `issue-workflow` 7단계로 닫는다.
 - Agent는 PR을 병합하지 않는다.
 
 ### 5.1 PR 제목
 | PR | 형식 | 예 |
 | --- | --- | --- |
 | 작업 → `develop` | 4장 커밋 형식 (Squash 커밋 제목이 된다) | `feat(chain): 짝 사이 거리 제한 구현` |
-| `develop` → `main` | `Release: 내용` | `Release: 1주차 플레이 버전` |
+| `develop` → `main` | `Release: 내용` | `Release: 점령전 플레이 버전` |
 
 - PR 번호는 제목에 쓰지 않는다. GitHub가 자동으로 붙인다.
 
