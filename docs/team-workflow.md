@@ -43,7 +43,7 @@ Assets/_Project/Scenes/
 - 네트워크 테스트를 할 Scene은 Build Profiles의 Scene List에 있어야 한다. 처음 세팅할 때 **한 사람이** Main 4개와 개인 Test Scene 4개를 한 번에 등록한다. 각자 따로 등록하면 충돌한다. 제출용 빌드에서는 개인 Scene의 체크를 끈다.
 
 ### Main Scene 담당
-`GameMain` 정승원 · `Login`·`Lobby`·`Room` 최성원
+`GameMain`·`Login`·`Lobby` 정승원 · `Room` 최성원
 
 ## 3. 함께 쓰는 파일
 아래 파일은 바꾸기 전에 팀 채팅에 알리고, 그 변경만 담은 PR로 바로 합친다.

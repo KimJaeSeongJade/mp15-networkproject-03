@@ -24,13 +24,18 @@
 ## 기술 스택
 | 항목 | 값 | 상태 |
 |---|---|---|
-| Unity | 6 (정확한 버전은 `ProjectSettings/ProjectVersion.txt`가 기준. 네 명 모두 같은 버전을 설치한다) | 미정 |
-| 대상 플랫폼 | Windows PC | 미정 (가정) |
-| 네트워크 | Netcode for GameObjects 2.x (3.x는 설치하지 않는다) + Unity Multiplayer Services | 미정 (추천안, 1주차 사슬 프로토타입으로 확정) |
-| 로그인·기록 저장 | 이메일 로그인 필요 | 미정 (방식) |
-| 렌더 파이프라인 | URP | 미정 (가정) |
+| Unity | `6000.3.31f1` (6.3 LTS). 네 명 모두 같은 버전을 설치한다. 프로젝트가 올라온 뒤에는 `ProjectSettings/ProjectVersion.txt`가 기준 | 확정 |
+| 대상 플랫폼 | Windows PC | 확정 |
+| 네트워크 | Netcode for GameObjects 2.x (3.x는 설치하지 않는다) + Unity Multiplayer Services, **Distributed Authority** | 확정 (1주차 검증) |
+| 사슬 | 각자 자기 캐릭터를 움직이고 짝과의 거리 제한을 로컬에서 계산 | 확정 (1주차 검증) |
+| 로그인 | Firebase Authentication 이메일 로그인 | 확정 (1주차 검증) |
+| 기록 저장 | Unity Cloud Save | 확정 (1주차 검증) |
+| 렌더 파이프라인 | URP | 확정 |
 
-상태가 "미정"인 항목을 전제로 패키지를 설치하거나 구조를 만들기 전에 사용자에게 확인한다.
+- **확정 (1주차 검증)**: 이 방식으로 만들되, 작은 시험을 먼저 통과한 뒤 큰 구조를 만든다. 시험에 실패하면 임의로 바꾸지 말고 결과와 대안을 팀에 알린다.
+- Firebase Unity SDK는 데스크톱을 Unity Editor 개발용으로만 공식 지원한다. **Windows 빌드에서 로그인이 되는지** 먼저 확인한다. 안 되면 Firebase Auth REST API나 Unity 기본 로그인을 검토한다.
+- Firebase 로그인과 Unity 서비스(세션, Cloud Save)의 계정을 연결하는 방법도 같은 시험에서 확인한다.
+- 패키지 설치는 확정 항목이어도 사용자 승인을 받는다.
 
 ## 문서
 | 정보 | 원본 |
@@ -80,16 +85,17 @@ GitHub 로그인이 "미정"이면 사용자에게 이름을 물어 폴더를 �
 ### Main Scene 담당
 | Scene | 담당 |
 |---|---|
-| `GameMain` | 정승원 (맵) |
-| `Login`, `Lobby`, `Room` | 최성원 |
+| `GameMain` (맵), `Login`, `Lobby` | 정승원 |
+| `Room` | 최성원 |
 
 ### 코드 담당
 | 폴더 (`Scripts/`) | 담당 |
 |---|---|
 | `Player`, `Chain` | 노승훈 |
-| `Network`, `Room`, `Account`, `UI` | 최성원 |
+| `Network`, `Room`, `Account` | 최성원 |
+| `UI` | 정승원 |
 | `Capture`, `Items` | 이동휘 |
 
 네트워크·세션 전체는 최성원이 맡는다. 네트워크 동작이 바뀌는 PR은 최성원이 확인하고, 최성원의 PR은 다른 팀원이 확인한다 (경계는 `project-network.md` 7장).
 
-담당은 업무 분배 초안을 따른 값이다. 팀에서 바꾸면 두 표를 고친다. 다른 사람 담당 코드를 고쳐야 하면 계획에 적고 승인받는다.
+아트는 각자 맡은 기능의 것을 맡는다. 담당을 바꾸면 두 표를 고친다. 다른 사람 담당 코드를 고쳐야 하면 계획에 적고 승인받는다.

@@ -29,15 +29,21 @@ docs/
 
 ## 2. 팀원 처음 설정 (각자 한 번)
 1. GitHub 초대를 수락한다.
-2. Git, Git LFS, GitHub CLI, Claude Code, 팀이 정한 버전의 Unity를 설치한다.
+2. Git, GitHub CLI, GitHub Desktop, Claude Code, Unity `6000.3.31f1`을 설치한다. Git LFS는 Git for Windows에 들어 있다. 설치한 뒤에는 PowerShell을 새로 연다.
+   ```powershell
+   winget install --id Git.Git
+   winget install --id GitHub.cli
+   ```
 3. `git lfs install`과 `gh auth login`을 실행한다. 순서가 중요하다. LFS를 먼저 켜야 그림·모델이 제대로 받아진다.
 4. 저장소를 Clone하고 `develop`으로 이동한다.
+   - GitHub Desktop: **File → Clone repository**에서 저장소를 고른 뒤, **Current Branch**에서 `develop`을 고른다.
+   - 명령어:
    ```powershell
    git clone https://github.com/KimJaeSeongJade/mp15-networkproject-03.git
    cd mp15-networkproject-03
    git switch develop
    ```
-5. Unity Hub → Add → Add project from disk로 이 폴더를 연다.
+5. Unity 프로젝트가 `develop`에 올라온 뒤에 Unity Hub → Add → Add project from disk로 이 폴더를 연다. 올라오기 전에는 건너뛰고, 각자 새로 만들지 않는다.
 6. 같은 폴더에서 `claude`를 실행하고, 폴더를 신뢰하는지 물으면 확인한 뒤 허용한다.
 7. `.claude/project-config.md` 매핑 표에 내 GitHub 로그인이 있는지 본다. "미정"이면 팀장에게 알려 준다.
 
