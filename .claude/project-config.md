@@ -24,28 +24,32 @@
 ## 기술 스택
 | 항목 | 값 | 상태 |
 |---|---|---|
-| Unity | `6000.3.9f1` (6.3 LTS). 네 명 모두 같은 버전을 설치한다. 프로젝트가 올라온 뒤에는 `ProjectSettings/ProjectVersion.txt`가 기준 | 확정 |
+| Unity | `6000.3.9f1` (6.3 LTS). 네 명 모두 같은 버전을 설치한다. `ProjectSettings/ProjectVersion.txt`가 기준 | 확정 |
 | 대상 플랫폼 | Windows PC | 확정 |
-| 네트워크 | Netcode for GameObjects 2.x (3.x는 설치하지 않는다) + Unity Multiplayer Services, **Distributed Authority** | 확정 (1주차 검증) |
-| 사슬 | 각자 자기 캐릭터를 움직이고 짝과의 거리 제한을 로컬에서 계산 | 확정 (1주차 검증) |
-| 로그인 | Firebase Authentication 이메일 로그인 | 확정 (1주차 검증) |
-| 기록 저장 | Unity Cloud Save | 확정 (1주차 검증) |
+| 네트워크 | Netcode for GameObjects 2.x (3.x는 설치하지 않는다) + Unity Multiplayer Services, **Distributed Authority** | 확정 (시험 필요) |
+| 사슬 | 각자 자기 캐릭터를 움직이고 짝과의 거리 제한을 로컬에서 계산 | 확정 (시험 필요) |
+| 로그인 | Firebase Authentication 이메일 로그인 | 확정 (시험 필요) |
+| 기록 저장 | Unity Cloud Save | 확정 (시험 필요) |
 | 렌더 파이프라인 | URP | 확정 |
 
-- **확정 (1주차 검증)**: 이 방식으로 만들되, 작은 시험을 먼저 통과한 뒤 큰 구조를 만든다. 시험에 실패하면 임의로 바꾸지 말고 결과와 대안을 팀에 알린다.
-- Firebase Unity SDK는 데스크톱을 Unity Editor 개발용으로만 공식 지원한다. **Windows 빌드에서 로그인이 되는지** 먼저 확인한다. 안 되면 Firebase Auth REST API나 Unity 기본 로그인을 검토한다.
-- Firebase 로그인과 Unity 서비스(세션, Cloud Save)의 계정을 연결하는 방법도 같은 시험에서 확인한다.
-- 패키지 설치는 확정 항목이어도 사용자 승인을 받는다.
+- **확정 (시험 필요)**: 이 방식으로 만들되, 작은 시험을 먼저 통과한 뒤 큰 구조를 만든다. 시험에 실패하면 임의로 바꾸지 말고 결과와 대안을 팀에 알린다.
+- Firebase Unity SDK는 데스크톱을 Unity Editor 개발용으로만 공식 지원한다. **Windows 빌드에서 로그인이 되는지** 먼저 확인한다. 안 되면 Firebase Auth REST API로 이메일 로그인을 유지한다.
+- Firebase 로그인과 Unity 서비스(세션, Cloud Save)의 계정은 Unity Authentication의 OpenID Connect로 연결한다. 같은 시험에서 확인한다.
+- 호스트 이어받기가 안 되면 "호스트가 나가면 경기를 끝내고 로비로 이동"을 대안으로 삼는다.
+- Firebase 앱 설정 파일(`google-services.json`, `google-services-desktop.json`)은 저장소에 올려 함께 쓴다. **서비스 계정 키는 절대 올리지 않는다.** SDK를 커밋하기 전에 100MB가 넘는 파일이 있는지 확인한다.
+- 패키지 설치는 확정 항목이어도 사용자 승인을 받는다. 네트워크 패키지 설치와 Unity Cloud 연결은 한 사람이 PR 하나로 먼저 올린다 (`docs/team-workflow.md` 3장).
 
 ## 문서
 | 정보 | 원본 |
 |---|---|
-| 게임 규칙·기획 | `docs/spec.md` |
+| 게임 규칙·기획, 기능 완성 기준 | `docs/spec.md` |
 | 팀 작업 방법 (브랜치·Scene) | `docs/team-workflow.md` |
 | 현재 구현 | 소스코드 |
 | Agent용 설계 문서 | `docs/agent/` (필요할 때만 만든다) |
 | 할 일·진행 상황 | GitHub Issue |
 | 다이어그램 | `docs/diagrams/` (요청받았을 때만 만든다) |
+
+일정, 마감, 작업 순서는 문서에 적지 않는다. 팀이 따로 정한다.
 
 문서는 최소한으로 둔다. 새 문서보다 `docs/spec.md` 갱신을 우선한다.
 

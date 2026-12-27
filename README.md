@@ -1,6 +1,6 @@
 # High-King AI Harness
 
-2인 1팀 사슬 액션 멀티 플랫포머 **High-King**을 4명이 2주 안에 개발하기 위한 Claude Code 작업 규약·스킬·문서 세트입니다. 저장소에 함께 두고 Pull만 하면 팀원 전원이 같은 브랜치 규칙, 에셋 보호 기준, 스킬을 쓰게 됩니다.
+2인 1팀 사슬 액션 멀티 플랫포머 **High-King**을 4명이 함께 개발하기 위한 Claude Code 작업 규약·스킬·문서 세트입니다. 저장소에 함께 두고 Pull만 하면 팀원 전원이 같은 브랜치 규칙, 에셋 보호 기준, 스킬을 쓰게 됩니다.
 
 ## 팀 전제 및 분담 (4인 기준)
 - **네트워크·세션·계정 (최성원):** 로그인·기록 저장, 연결, 방·레디·씬 전환, 호스트 이어받기, 판정 진입점, 동기화 계약 관리
@@ -32,20 +32,20 @@
 ## 팀원 초기 세팅 (1회)
 1. `docs/AI-Harness.md` 2장대로 프로그램을 설치하고 `git lfs install` 및 `gh auth login`을 먼저 실행합니다. (LFS를 먼저 켜야 그림·모델이 제대로 받아집니다)
 2. 저장소 Clone 후 `develop` 브랜치로 전환합니다.
-3. Unity `6000.3.9f1`을 설치합니다. Unity 프로젝트는 `develop`에 올라온 뒤에 엽니다. 각자 새로 만들지 않습니다.
+3. Unity `6000.3.9f1`을 설치합니다. `develop`으로 옮긴 뒤 Unity Hub에서 이 폴더를 엽니다. 프로젝트를 새로 만들지 않습니다.
 4. `.claude/project-config.md`에서 `미정` 항목과 담당 표를 확인합니다.
 5. 개인 메모·로컬 권한은 Git 제외 파일(`CLAUDE.local.md`, `.claude/settings.local.json`)에 둡니다.
 
 ## 일상 개발 루프
-1. **시작:** `/start-issue <번호>`로 이슈와 `docs/spec.md` 관련 장을 읽고 최신 `develop`에서 작업 브랜치를 만듭니다.
+1. **시작:** `/start-issue <번호>`로 이슈와 `docs/spec.md`의 관련 장, 완성 기준을 읽고 최신 `develop`에서 작업 브랜치를 만듭니다.
 2. **구현·검증:** 기능은 Prefab 중심으로 만들고 본인 `Test_*.unity` 씬에서 검증합니다. 네트워크 기능은 2인 이상 클라이언트로 확인합니다.
-3. **PR:** `/create-pr <번호>`로 보호 대상 파일·`.meta` 누락·테스트 여부를 확인한 뒤 `develop` 대상 PR을 올립니다.
+3. **PR:** `/create-pr <번호>`로 보호 대상 파일·`.meta` 누락·테스트 여부를 확인한 뒤 `develop` 대상 PR을 올립니다. 병합한 뒤에는 Issue를 직접 닫습니다.
 4. **문서 반영:** 규칙 변경은 `docs/spec.md` 먼저 수정하고, 사람용 기술문서·다이어그램이 필요할 때만 `write-tech-doc` 스킬을 호출합니다.
 
 ## 문서·스킬 선택 치트시트
 | 목적 | 대상 |
 |---|---|
-| 게임 규칙 변경 | `docs/spec.md` |
+| 게임 규칙, 기능 완성 기준 | `docs/spec.md` |
 | 브랜치·Scene·충돌 규칙 | `docs/team-workflow.md` |
 | 스택·저장소·미정 상태 | `.claude/project-config.md` |
 | 3D 에셋 Export/검증 | `blender` 스킬 |

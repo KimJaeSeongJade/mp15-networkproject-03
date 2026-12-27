@@ -76,7 +76,8 @@ paths:
 ## 4. 작업 완료 시 문서 영향 판단
 | 바뀐 것 | 할 일 |
 |---|---|
-| 게임 규칙·수치 | `docs/spec.md` 갱신 제안 |
+| 게임 규칙·수치, 기능 완성 기준 | `docs/spec.md` 갱신 제안 |
+| 네트워크 구조, 기술 스택, 시험 결과 | `project-network.md`와 `.claude/project-config.md` 갱신 제안 |
 | 브랜치·Scene·협업 방식 | `docs/team-workflow.md`와 `.claude/project-config.md` 갱신 제안 |
 | 코드만으로 알 수 없는 중요한 설계 결정 (예: 호스트 이어받기 방식) | `docs/agent/`에 짧은 문서 제안 |
 | 그 외 | 없음 |

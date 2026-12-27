@@ -35,9 +35,10 @@ disable-model-invocation: false
 - `git push -u origin <작업 브랜치>`
 
 ## 4. PR
-1. 본문을 `git-workflow` 5장에 맞춰 쓴다. Main Scene에 배치할 것이 있으면 `unity-guidelines.md` 7.4 형식의 "배치 요청"을 넣는다.
-2. `gh pr create --base develop --title "<제목>" --body-file <임시 파일>`로 만든다. 임시 파일은 저장소 밖에 둔다.
-3. 실제로 반환된 PR URL을 보고하고, 팀원 1명에게 확인을 부탁하라고 안내한다. 네트워크 동작이 바뀌는 PR이면 `project-network.md` 7장에 따라 확인할 사람을 알려 준다. PR을 병합하지 않는다.
+1. `gh pr list --head <작업 브랜치> --state open --json number,url`로 이 브랜치의 열린 PR을 확인한다. 있으면 새로 만들지 않는다. 3장의 Push로 이미 반영됐으므로, 검증 결과가 달라졌으면 `gh pr edit <번호> --body-file <임시 파일>`로 본문만 고치고 4번으로 간다.
+2. 본문을 `git-workflow` 5장에 맞춰 쓴다. **완료조건마다 "확인함" 또는 "확인 못 함(이유)"을 적는다.** Main Scene에 배치할 것이 있으면 `unity-guidelines.md` 7.4 형식의 "배치 요청"을 넣는다.
+3. `gh pr create --base develop --title "<제목>" --body-file <임시 파일>`로 만든다. 임시 파일은 저장소 밖에 둔다.
+4. 실제 PR URL을 보고하고, 팀원 1명에게 확인을 부탁하라고 안내한다. 네트워크 동작이 바뀌는 PR이면 `project-network.md` 7장에 따라 확인할 사람을 알려 준다. PR을 병합하지 않는다. 병합한 뒤 "Issue 12번 병합했어"라고 말하면 Issue를 닫겠다고 안내한다.
 
 ## 5. 통합 PR (`develop` → `main`)
 사용자가 따로 요청할 때만 한다. 1~4장 대신 다음만 한다.

@@ -6,6 +6,16 @@
 *.prefab text eol=lf
 *.mat    text eol=lf
 *.meta   text eol=lf
+*.inputactions text eol=lf
+*.asmdef text eol=lf
+*.asmref text eol=lf
+*.controller text eol=lf
+*.anim text eol=lf
+*.shader text eol=lf
+*.hlsl text eol=lf
+*.shadergraph text eol=lf
+*.uxml text eol=lf
+*.uss text eol=lf
 # .asset은 텍스트와 바이너리(LightingData 등)가 섞여 있어 줄바꿈 변환을 끈다
 *.asset  -text
 
@@ -15,6 +25,8 @@
 *.jpeg   filter=lfs diff=lfs merge=lfs -text
 *.tga    filter=lfs diff=lfs merge=lfs -text
 *.tif    filter=lfs diff=lfs merge=lfs -text
+*.tiff   filter=lfs diff=lfs merge=lfs -text
+*.bmp    filter=lfs diff=lfs merge=lfs -text
 *.psb    filter=lfs diff=lfs merge=lfs -text
 *.psd    filter=lfs diff=lfs merge=lfs -text
 *.exr    filter=lfs diff=lfs merge=lfs -text
@@ -25,6 +37,10 @@
 *.wav    filter=lfs diff=lfs merge=lfs -text
 *.mp3    filter=lfs diff=lfs merge=lfs -text
 *.ogg    filter=lfs diff=lfs merge=lfs -text
+*.aif    filter=lfs diff=lfs merge=lfs -text
+*.aiff   filter=lfs diff=lfs merge=lfs -text
 *.mp4    filter=lfs diff=lfs merge=lfs -text
+*.mov    filter=lfs diff=lfs merge=lfs -text
+*.webm   filter=lfs diff=lfs merge=lfs -text
 *.ttf    filter=lfs diff=lfs merge=lfs -text
 *.otf    filter=lfs diff=lfs merge=lfs -text

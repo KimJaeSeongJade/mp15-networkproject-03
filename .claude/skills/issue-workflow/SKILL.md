@@ -41,7 +41,7 @@ disable-model-invocation: false
 - 배경이나 목적을 확인할 수 없으면 묻는다. 추측으로 채우지 않는다.
 
 ### 2단계. 계획
-- 하나의 Issue는 1~2일 안에 끝나고 혼자 확인할 수 있는 크기로 잡는다. 크면 나누자고 제안한다.
+- 하나의 Issue는 혼자 확인할 수 있는 기능 하나 크기로 잡는다. 크면 나누자고 제안한다.
 - `docs/spec.md`의 **미정** 항목이 필요하면 질문으로 적는다.
 
 ### 3단계. 준비
@@ -54,12 +54,12 @@ disable-model-invocation: false
 ### 5단계. 결과 보고
 - 포함할 파일, 커밋 메시지, PR 제목을 함께 보여 준다. 여기서 승인받으면 `create-pr`에서 다시 묻지 않는다.
 - `behavior-guidelines.md` 8장 형식에 완료 조건별 충족 여부와 멀티 검증 여부를 더한다.
-- **게임 규칙이 바뀌었으면 `docs/spec.md` 갱신을 함께 제안한다.** 승인받으면 같은 PR에 넣는다.
+- **게임 규칙이나 완성 기준이 바뀌었으면 `docs/spec.md`, 기술 구조가 바뀌었으면 `project-network.md`나 `project-config.md` 갱신을 함께 제안한다** (`documentation-strategy.md` 4장). 승인받으면 같은 PR에 넣는다.
 - 사용자가 확인하기 전에는 커밋하지 않는다. 수정 요청이 있으면 4단계로 돌아간다.
 
 ### 6단계. 커밋·Push·PR
 - 결과는 PR 본문에 적는다. 같은 내용을 Issue 댓글로 다시 쓰지 않는다.
 
 ### 7단계. 마무리
-- PR 생성만으로 Issue를 닫지 않는다. `develop`이 기본 브랜치면 병합할 때 `Closes`로 자동으로 닫힌다.
-- 자동으로 닫히지 않았으면, 병합을 실제로 확인하고 승인받은 뒤 `gh issue close <번호> --reason completed`로 닫는다.
+- PR 생성만으로 Issue를 닫지 않는다. 기본 브랜치가 `main`이라 `develop`에 병합해도 자동으로 닫히지 않는다.
+- 사용자가 "Issue 12번 병합했어"라고 하면 그 Issue의 작업 브랜치(`feature/12-…`)로 만든 PR을 찾아 병합을 실제로 확인하고(`gh pr list --head <브랜치> --state merged`), 완료조건이 모두 끝났는지 본 뒤, 승인받아 `gh issue close <번호> --reason completed`로 닫는다.
