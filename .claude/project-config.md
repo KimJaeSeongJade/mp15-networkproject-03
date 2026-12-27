@@ -30,7 +30,11 @@
 | 사슬 | 각자 자기 캐릭터를 움직이고 짝과의 거리 제한을 로컬에서 계산 | 확정 (시험 필요) |
 | 로그인 | Firebase Authentication 이메일 로그인 | 확정 (시험 필요) |
 | 기록 저장 | Unity Cloud Save `3.4.2` | 확정 (시험 필요) |
-| 멀티 테스트 | Multiplayer Play Mode `2.0.2` (한 PC에서 최대 4명) | 확정 |
+| 멀티 테스트 | Multiplayer Play Mode `2.0.2` (한 PC에서 최대 4명), Multiplayer Tools `2.2.13` (네트워크 상태 확인) | 확정 |
+| 카메라 | Cinemachine `3.1.8` | 확정 |
+| 맵 시안 | ProBuilder `6.1.4` | 확정 |
+| UI 글자 | TextMeshPro. 기본 파일은 `Assets/TextMesh Pro/`에 있다. 다시 가져오거나 옮기지 않는다. 글꼴은 `Assets/_Project/Art/Fonts/`의 `UI_Body SDF`(본문, 기본값)와 `UI_Title SDF`(제목)를 쓴다. 자주 쓰는 한글 2,350자만 들어 있어 드문 글자는 보이지 않는다. 제목 글꼴에는 `·`, `…` 같은 기호가 없다 | 확정 |
+| 레이어 | `Player`, `Ground`, `Item`, `CaptureZone` | 확정 |
 | 렌더 파이프라인 | URP | 확정 |
 
 - **확정 (시험 필요)**: 이 방식으로 만들되, 작은 시험을 먼저 통과한 뒤 큰 구조를 만든다. 시험에 실패하면 임의로 바꾸지 말고 결과와 대안을 팀에 알린다.
