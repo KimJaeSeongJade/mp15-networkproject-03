@@ -43,7 +43,7 @@ Assets/_Project/Scenes/
 - 네트워크 테스트를 할 Scene은 Build Profiles의 Scene List에 있어야 한다. Main 4개와 개인 Test Scene 4개는 이미 등록되어 있다. 각자 따로 바꾸면 충돌한다. 제출용 빌드에서는 개인 Scene의 체크를 끈다.
 
 ### Main Scene 담당
-`GameMain`·`Login`·`Lobby` 정승원 · `Room` 최성원
+`GameMain`·`Login`·`Lobby` 정승원 · `Room` 이동휘
 
 ## 3. 함께 쓰는 파일
 아래 파일은 바꾸기 전에 팀 채팅에 알리고, 그 변경만 담은 PR로 바로 합친다.
@@ -53,11 +53,15 @@ Assets/_Project/Scenes/
 
 네트워크 패키지와 Unity Cloud 프로젝트 연결은 이미 들어 있다. 프로젝트를 열면 자동으로 받아지므로 **따로 설치하거나 버전을 올리지 않고, 다른 Cloud 프로젝트에 연결하지 않는다.** 바꾸면 충돌하고 서로 접속할 수 없다. 입력 키도 필요한 것을 모아 한 번에 추가한다 (레디용 `R` 키가 아직 없다).
 
+**Firebase SDK는 저장소에 올리지 않고 각자 가져온다.** 네 명 모두 같은 버전의 `.unitypackage`를 쓴다 (버전은 `.claude/project-config.md` "기술 스택"). SDK 폴더는 `.gitignore`에 있다. 패키지 관리자(`.tgz`)로 설치하면 `Packages/manifest.json`이 바뀌므로 쓰지 않는다. Firebase를 쓰는 코드가 합쳐진 뒤에는 SDK가 없는 PC에서 컴파일 오류가 나므로, 그 PR을 합치기 전에 팀 채팅에 알린다.
+
 Network Prefabs 목록은 새 네트워크 Prefab과 **같은 PR**에 넣는다. 충돌하면 양쪽 항목을 모두 남긴다.
 
 **이 저장소는 누구나 볼 수 있다.** 한 번 Push한 것은 지워도 기록에 남는다. 재배포가 허용되지 않은 유료·스토어 에셋과 비밀번호·키를 올리지 않는다. 키를 올렸다면 그 키를 바로 폐기한다.
 
 ## 4. 하루 흐름
+일정은 GitHub Issue로 올리고 프로젝트 보드에서 관리한다. 문서에는 날짜를 적지 않는다.
+
 1. Unity를 닫거나 저장하고 `develop`을 최신으로 받는다.
 2. Claude Code에서 `/start-issue 12`로 시작한다.
 3. 계획을 읽고 승인한다. (첫 번째 확인)

@@ -49,7 +49,7 @@ Unity Editor는 프로젝트를 열거나 임포트·빌드할 때 작업과 무
 | 컴파일 | 모든 C# 변경 | Editor Console 컴파일 오류·관련 Warning |
 | EditMode | 순수 C# 로직, 데이터 변환, Editor 도구 | Test Runner EditMode 테스트 |
 | PlayMode | MonoBehaviour 수명 주기, Scene·Prefab 동작, 입력·물리·애니메이션 | PlayMode 테스트 또는 개인 Scene Play 검증 |
-| 멀티 | 네트워크 동기화, 사슬, 아이템, 점령, 씬 전환 | 호스트 + 클라이언트 동시 실행 (`project-network.md` 6장) |
+| 멀티 | 네트워크 동기화, 룸·레디, 사슬, 아이템, 점령, 씬 전환·로딩 | 호스트 + 클라이언트 동시 실행 (`project-network.md` 6장) |
 | 플랫폼 | 플랫폼 분기 코드, 빌드 설정, 네이티브 플러그인, 텍스처 압축 | 대상 플랫폼 Player 컴파일/빌드 |
 
 - 변경 영향에 맞는 구분만 실행한다. 플랫폼 빌드는 `behavior-guidelines.md` 7장 조건에서만 한다.
@@ -94,5 +94,10 @@ Unity Editor는 프로젝트를 열거나 임포트·빌드할 때 작업과 무
 - 확인: 2팀이 들어가면 게이지가 멈춘다
 ```
 
-### 7.5 함께 쓰는 설정
+### 7.5 UI
+- 화면마다 Scene을 만들지 않는다. 아래 단위의 Prefab으로 만들어 다시 쓴다: `LoginUI`, `LobbyUI`, `PartyUI`, `MatchingUI`, `RoomUI`, `LoadingUI`, `GameHUD`, `SpectatorUI`, `ResultUI`, `PopupUI`.
+- 구조가 같고 데이터만 다르면 한 Prefab의 상태로 표현한다 (예: 일반 룸과 호스트 룸, 저장 중·완료·실패).
+- 시스템 안내와 오류 문구는 "~합니다"로, 버튼은 "확인", "다시 시도"처럼 짧게 쓴다. 파티 코드와 방 조인코드는 이름을 구분해 보여 준다.
+
+### 7.6 함께 쓰는 설정
 Scene List, 태그, 레이어, Network Prefabs 목록, 패키지는 모두가 함께 쓰는 파일에 저장된다. 바뀌면 보고에 따로 적고 팀 채팅에 알리도록 안내한다.

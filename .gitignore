@@ -150,3 +150,15 @@ CLAUDE.local.md
 *serviceAccount*.json
 *service-account*.json
 *firebase-adminsdk*.json
+
+# Firebase Unity SDK (각자 같은 버전을 가져온다. 설정 파일 google-services*.json은 올린다)
+/[Aa]ssets/Firebase/
+/[Aa]ssets/Firebase.meta
+/[Aa]ssets/ExternalDependencyManager/
+/[Aa]ssets/ExternalDependencyManager.meta
+/[Aa]ssets/Editor Default Resources/Firebase/
+/[Aa]ssets/Editor Default Resources/Firebase.meta
+/[Aa]ssets/Parse/
+/[Aa]ssets/Parse.meta
+/[Aa]ssets/Plugins/*/Firebase/
+/[Aa]ssets/Plugins/*/Firebase.meta
