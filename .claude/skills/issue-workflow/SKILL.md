@@ -10,6 +10,7 @@ disable-model-invocation: false
 
 ## 1. 기본 정책
 - 할 일은 GitHub Issue로 관리한다. 브랜치(`feature/12-chain-sync`)와 PR 본문(`Closes #12`)으로 연결한다.
+- 일정과 진행 상태는 Issue를 올린 GitHub 프로젝트 보드에서 관리한다. 날짜를 추측해 적지 않는다.
 - `gh`로 실제 Issue를 조회한다 (`gh issue view <번호> --json number,title,body,state,labels,assignees`). 접근에 실패하면 내용을 추측하지 않고 멈춘 뒤 알린다.
 - 승인 없이 Issue를 생성·수정·닫거나 댓글을 쓰지 않는다. 도구가 반환한 실제 번호·상태·URL만 보고한다.
 - 이미 조회한 Issue는 쓰기 직후 확인할 때를 빼고 다시 조회하지 않는다.

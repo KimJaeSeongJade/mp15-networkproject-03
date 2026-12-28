@@ -57,6 +57,8 @@ docs/
 7. 같은 폴더에서 `claude`를 실행하고, 폴더를 신뢰하는지 물으면 확인한 뒤 허용한다.
 8. `.claude/project-config.md` 매핑 표에 내 GitHub 로그인이 있는지 본다. "미정"이면 팀장에게 알려 준다.
 
+Firebase SDK는 저장소에 없다. 팀이 버전을 정하면 `docs/team-workflow.md` 3장대로 각자 가져온다.
+
 그림이 깨져 보이면 `git lfs install` 후 `git lfs pull`을 실행한다.
 
 설정이 바뀌면 `develop`을 Pull하고 Claude Code를 다시 시작한다.
@@ -67,7 +69,7 @@ docs/
 | 공용 | `CLAUDE.md`, `.claude/settings.json`, `.claude/project-config.md`, `.claude/rules`, `.claude/skills`, `.claude/templates`, `docs/` | 커밋 |
 | 개인 | `CLAUDE.local.md`, `.claude/settings.local.json`, `~/.claude/`, MCP 사용자 등록, `gh` 인증 | 커밋하지 않음 |
 
-- 이 저장소는 공개다. 인증 토큰·API 키는 어떤 파일에도 쓰지 않는다.
+- 이 저장소는 공개다. 인증 토큰·API 키는 어떤 파일에도 쓰지 않는다. Firebase 앱 설정 파일(`google-services*.json`)은 예외로 올린다. 서비스 계정 키는 올리지 않는다.
 - MCP는 개인 범위로 등록한다 (`claude mcp add --scope user ...` 또는 기본 local 범위). 프로젝트 `.mcp.json`은 팀 합의 없이 만들지 않는다.
 - `settings.json`은 AI가 흔히 쓰는 명령과 파일 편집을 막는 안전장치다. 모든 우회를 막지는 못하므로 GitHub 브랜치 보호를 함께 켠다. Unity MCP로 Scene을 저장하는 동작은 막지 못한다.
 
