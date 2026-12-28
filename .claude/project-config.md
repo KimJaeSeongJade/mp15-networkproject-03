@@ -2,7 +2,7 @@
 프로젝트 고유 설정 (팀 공용, Git으로 공유)
 - 자동 로드되지 않는다. 규칙·스킬이 필요한 시점에 직접 읽는다.
 - "미정"은 아직 팀이 정하지 않은 값이다. Agent는 추측해서 채우지 않고 사용자에게 묻는다.
-- 인증 토큰·비밀번호·API 키를 쓰지 않는다. 팀원 이름·GitHub 로그인은 공개되므로 동의받고 적고, 이메일은 적지 않는다.
+- 인증 토큰·비밀번호·API 키를 쓰지 않는다. Firebase 앱 설정 파일(`google-services*.json`)은 예외이고, 서비스 계정 키는 금지다. 팀원 이름·GitHub 로그인은 공개되므로 동의받고 적고, 이메일은 적지 않는다.
 -->
 
 # 프로젝트 설정
@@ -68,16 +68,17 @@
 
 ```text
 Assets/_Project/
-├── Art/            # 모델·텍스처·머티리얼
-├── Audio/
-├── Prefabs/        # 기능 단위 Prefab. Main Scene에는 Prefab만 배치한다
+├── Art/{Characters,Items,Map,UI,Effects,Fonts}    # 모델·텍스처·머티리얼
+├── Audio/{BGM,SFX}
+├── Data/{Player,Chain,Capture,Items}      # 조절할 수치 (사슬 길이, 아이템 세기 등)
+├── Prefabs/{Player,Chain,Capture,Items,Room,Network,Map,UI}    # 기능 단위 Prefab. Main Scene에는 Prefab만 배치한다
 ├── Scenes/
 │   ├── Main/       # Login, Lobby, Room, GameMain (담당자만 수정)
 │   ├── JungSeungWon/
 │   ├── ChoiSungWon/
 │   ├── LeeDongHwi/
 │   └── NohSeungHoon/
-├── Scripts/{Network,Player,Chain,Items,Capture,Room,UI,Account}
+├── Scripts/{Network,Player,Chain,Items,Capture,Room,UI,Account}    # 안쪽은 나누지 않는다. 스크립트 이름만 보고 역할을 알 수 있게 짓는다
 └── Settings/
 ```
 
@@ -85,9 +86,9 @@ Assets/_Project/
 | 이름 | GitHub 로그인 | Test Scene 폴더 |
 |---|---|---|
 | 정승원 | `jatdummy` | `JungSeungWon` |
-| 최성원 | 미정 | `ChoiSungWon` |
-| 이동휘 | 미정 | `LeeDongHwi` |
-| 노승훈 | 미정 | `NohSeungHoon` |
+| 최성원 | `swchoi-dev` | `ChoiSungWon` |
+| 이동휘 | `ldgnl22-collab` | `LeeDongHwi` |
+| 노승훈 | `Makom64` | `NohSeungHoon` |
 
 GitHub 로그인이 "미정"이면 사용자에게 이름을 물어 폴더를 정하고, 이 표를 채우자고 제안한다.
 
