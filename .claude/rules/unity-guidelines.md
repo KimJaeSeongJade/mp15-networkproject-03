@@ -95,7 +95,7 @@ Unity Editor는 프로젝트를 열거나 임포트·빌드할 때 작업과 무
 ```
 
 ### 7.5 UI
-- 화면마다 Scene을 만들지 않는다. 아래 단위의 Prefab으로 만들어 다시 쓴다: `LoginUI`, `LobbyUI`, `PartyUI`, `MatchingUI`, `RoomUI`, `LoadingUI`, `GameHUD`, `SpectatorUI`, `ResultUI`, `PopupUI`.
+- 화면마다 Scene을 만들지 않는다. 아래 단위의 Prefab으로 만들어 다시 쓴다: `LoginUI`, `LobbyUI`, `PartyUI`, `MatchingUI`, `RoomListUI`, `RoomUI`, `LoadingUI`, `GameHUD`, `SpectatorUI`, `ResultUI`, `PopupUI`.
 - 구조가 같고 데이터만 다르면 한 Prefab의 상태로 표현한다 (예: 일반 룸과 호스트 룸, 저장 중·완료·실패).
 - 시스템 안내와 오류 문구는 "~합니다"로, 버튼은 "확인", "다시 시도"처럼 짧게 쓴다. 파티 코드와 방 조인코드는 이름을 구분해 보여 준다.
 
