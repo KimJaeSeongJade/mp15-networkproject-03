@@ -57,6 +57,8 @@ docs/
 7. 같은 폴더에서 `claude`를 실행하고, 폴더를 신뢰하는지 물으면 확인한 뒤 허용한다.
 8. `.claude/project-config.md` 매핑 표에 내 GitHub 로그인이 있는지 본다. "미정"이면 팀장에게 알려 준다.
 
+Firebase SDK는 저장소에 없다. 팀이 버전을 정하면 `docs/team-workflow.md` 3장대로 각자 가져온다.
+
 그림이 깨져 보이면 `git lfs install` 후 `git lfs pull`을 실행한다.
 
 설정이 바뀌면 `develop`을 Pull하고 Claude Code를 다시 시작한다.
