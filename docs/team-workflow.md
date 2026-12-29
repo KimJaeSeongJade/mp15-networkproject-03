@@ -53,11 +53,47 @@ Assets/_Project/Scenes/
 
 네트워크 패키지와 Unity Cloud 프로젝트 연결은 이미 들어 있다. 프로젝트를 열면 자동으로 받아지므로 **따로 설치하거나 버전을 올리지 않고, 다른 Cloud 프로젝트에 연결하지 않는다.** 바꾸면 충돌하고 서로 접속할 수 없다. 입력 키도 필요한 것을 모아 한 번에 추가한다 (레디용 `R` 키가 아직 없다).
 
-**Firebase SDK는 저장소에 올리지 않고 각자 가져온다.** 네 명 모두 같은 버전의 `.unitypackage`를 쓴다 (버전은 `.claude/project-config.md` "기술 스택"). SDK 폴더는 `.gitignore`에 있다. 패키지 관리자(`.tgz`)로 설치하면 `Packages/manifest.json`이 바뀌므로 쓰지 않는다. Firebase를 쓰는 코드가 합쳐진 뒤에는 SDK가 없는 PC에서 컴파일 오류가 나므로, 그 PR을 합치기 전에 팀 채팅에 알린다.
+**Firebase SDK는 저장소에 올리지 않고 각자 가져온다.** 네 명 모두 같은 버전의 `.unitypackage`를 쓴다. 설치 방법은 아래 "Firebase SDK 설치"에 있다. 패키지 관리자(`.tgz`)로 설치하면 `Packages/manifest.json`이 바뀌므로 쓰지 않는다. Firebase를 쓰는 코드가 합쳐진 뒤에는 SDK가 없는 PC에서 컴파일 오류가 나므로, 그 PR을 합치기 전에 팀 채팅에 알린다.
 
 Network Prefabs 목록은 새 네트워크 Prefab과 **같은 PR**에 넣는다. 충돌하면 양쪽 항목을 모두 남긴다.
 
 **이 저장소는 누구나 볼 수 있다.** 한 번 Push한 것은 지워도 기록에 남는다. 재배포가 허용되지 않은 유료·스토어 에셋과 비밀번호·키를 올리지 않는다. 키를 올렸다면 그 키를 바로 폐기한다.
+
+### Firebase SDK 설치
+**최성원이 Windows 빌드 시험이 끝났다고 알린 뒤에 가져온다.** 시험에 실패하면 SDK 대신 다른 방식을 쓸 수 있다.
+
+| 항목 | 값 |
+|---|---|
+| Firebase Unity SDK | `14.3.0` (App·Auth·Database 모두 같은 버전) |
+| External Dependency Manager | `1.2.190` (SDK에 들어 있어 따로 받지 않는다) |
+| 다운로드 | [firebase_unity_sdk_14.3.0.zip](https://dl.google.com/firebase/sdk/unity/firebase_unity_sdk_14.3.0.zip) |
+| 공식 안내 | [Unity 프로젝트에 Firebase 추가](https://firebase.google.com/docs/unity/setup) |
+
+1. 최신 `develop`을 받는다. `Assets/google-services.json`은 저장소에 있으므로 콘솔에서 따로 받지 않는다.
+2. 위 링크에서 zip을 받아 **저장소 밖**에 푼다. 다른 버전을 쓰지 않는다.
+3. Unity에서 **Assets → Import Package → Custom Package**로 `FirebaseAuth.unitypackage`를 고르고, 모두 선택된 상태로 **Import**를 누른다.
+4. 같은 방법으로 `FirebaseDatabase.unitypackage`를 가져온다. Firebase App은 두 패키지에 들어 있다.
+
+**확인**
+- Console에 빨간 오류가 없다.
+- `Assets/Firebase/Editor/`에 `FirebaseAuth_version-14.3.0_manifest.txt`와 `FirebaseDatabase_version-14.3.0_manifest.txt`가 있다.
+- `Assets/StreamingAssets/google-services-desktop.json`이 자동으로 생긴다. 없으면 `Assets/google-services.json`을 우클릭해 **Reimport**한다.
+- `git status`에 `Assets/Firebase/` 같은 SDK 파일이 보이지 않는다.
+
+**Git에 올리지 않는 것**
+- SDK와 External Dependency Manager: 약 240MB이고 GitHub 파일 제한(100MB)에 가까운 파일도 있다. 같은 버전을 받으면 내용이 같다.
+- `google-services-desktop.json`, `FirebaseApp.androidlib`: Unity가 `google-services.json`에서 다시 만든다. 올리면 PC마다 불필요한 변경이 생긴다.
+- 빈 상위 폴더의 `.meta`: SDK를 가져오면 아래 다섯 개가 변경 목록에 나타난다. GUID가 PC마다 다르므로 커밋하지 않는다. 그 폴더에 우리 에셋을 처음 넣는 PR에서만 함께 올린다.
+
+```text
+Assets/Editor Default Resources.meta
+Assets/Plugins.meta
+Assets/Plugins/iOS.meta
+Assets/Plugins/tvOS.meta
+Assets/StreamingAssets.meta
+```
+
+매번 보이는 것이 불편하면 위 다섯 줄을 내 PC의 `.git/info/exclude`에 넣는다. 이 파일은 공유되지 않는다. 그 폴더에 우리 에셋을 넣게 되면 해당 줄을 지운다.
 
 ## 4. 하루 흐름
 일정은 GitHub Issue로 올리고 프로젝트 보드에서 관리한다. 문서에는 날짜를 적지 않는다.
