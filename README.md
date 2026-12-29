@@ -38,8 +38,8 @@
 ## 팀원 초기 세팅 (1회)
 1. `docs/AI-Harness.md` 2장대로 프로그램을 설치하고 `git lfs install` 및 `gh auth login`을 먼저 실행합니다. (LFS를 먼저 켜야 그림·모델이 제대로 받아집니다)
 2. 저장소 Clone 후 `develop` 브랜치로 전환합니다. `main`이 먼저 열리지만 작업은 `develop`에서 시작합니다.
-3. 저장소 폴더에서 `powershell -ExecutionPolicy Bypass -File tools\check-setup.ps1`을 실행해 PC 준비 상태를 확인합니다. `[필요]`가 나오면 안내대로 고칩니다.
-4. Unity `6000.3.9f1`을 설치합니다. `develop`으로 옮긴 뒤 Unity Hub에서 이 폴더를 엽니다. 프로젝트를 새로 만들지 않습니다.
+3. Unity `6000.3.9f1`을 설치한 뒤, 저장소 폴더에서 `powershell -ExecutionPolicy Bypass -File tools\check-setup.ps1`을 실행해 PC 준비 상태를 확인합니다. `[필요]`가 나오면 안내대로 고칩니다.
+4. `develop`에서 Unity Hub로 이 폴더를 엽니다. 프로젝트를 새로 만들지 않습니다.
 5. `.claude/project-config.md`에서 `미정` 항목과 담당 표를 확인합니다.
 6. 개인 메모·로컬 권한은 Git 제외 파일(`CLAUDE.local.md`, `.claude/settings.local.json`)에 둡니다.
 
