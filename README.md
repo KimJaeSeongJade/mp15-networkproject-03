@@ -1,4 +1,8 @@
-# High-King AI Harness
+# High-King
+
+[![GitHub Projects](https://img.shields.io/badge/Projects-프로젝트_보드-2EA44F?style=for-the-badge&logo=github&logoColor=white)](https://github.com/users/swchoi-dev/projects/3)
+[![GitHub Issues](https://img.shields.io/badge/Issues-이슈_목록-0969DA?style=for-the-badge&logo=github&logoColor=white)](https://github.com/KimJaeSeongJade/mp15-networkproject-03/issues)
+[![Pull Requests](https://img.shields.io/badge/PR-Pull_Requests-8957E5?style=for-the-badge&logo=github&logoColor=white)](https://github.com/KimJaeSeongJade/mp15-networkproject-03/pulls)
 
 2인 1팀 사슬 액션 멀티 플랫포머 **High-King**을 4명이 함께 개발하기 위한 Claude Code 작업 규약·스킬·문서 세트입니다. 저장소에 함께 두고 Pull만 하면 팀원 전원이 같은 브랜치 규칙, 에셋 보호 기준, 스킬을 쓰게 됩니다.
 
