@@ -1,4 +1,8 @@
-# High-King AI Harness
+# High-King
+
+[![GitHub Projects](https://img.shields.io/badge/Projects-프로젝트_보드-2EA44F?style=for-the-badge&logo=github&logoColor=white)](https://github.com/users/swchoi-dev/projects/3)
+[![GitHub Issues](https://img.shields.io/badge/Issues-이슈_목록-0969DA?style=for-the-badge&logo=github&logoColor=white)](https://github.com/KimJaeSeongJade/mp15-networkproject-03/issues)
+[![Pull Requests](https://img.shields.io/badge/PR-Pull_Requests-8957E5?style=for-the-badge&logo=github&logoColor=white)](https://github.com/KimJaeSeongJade/mp15-networkproject-03/pulls)
 
 2인 1팀 사슬 액션 멀티 플랫포머 **High-King**을 4명이 함께 개발하기 위한 Claude Code 작업 규약·스킬·문서 세트입니다. 저장소에 함께 두고 Pull만 하면 팀원 전원이 같은 브랜치 규칙, 에셋 보호 기준, 스킬을 쓰게 됩니다.
 
@@ -34,8 +38,8 @@
 ## 팀원 초기 세팅 (1회)
 1. `docs/AI-Harness.md` 2장대로 프로그램을 설치하고 `git lfs install` 및 `gh auth login`을 먼저 실행합니다. (LFS를 먼저 켜야 그림·모델이 제대로 받아집니다)
 2. 저장소 Clone 후 `develop` 브랜치로 전환합니다. `main`이 먼저 열리지만 작업은 `develop`에서 시작합니다.
-3. 저장소 폴더에서 `powershell -ExecutionPolicy Bypass -File tools\check-setup.ps1`을 실행해 PC 준비 상태를 확인합니다. `[필요]`가 나오면 안내대로 고칩니다.
-4. Unity `6000.3.9f1`을 설치합니다. `develop`으로 옮긴 뒤 Unity Hub에서 이 폴더를 엽니다. 프로젝트를 새로 만들지 않습니다.
+3. Unity `6000.3.9f1`을 설치한 뒤, 저장소 폴더에서 `powershell -ExecutionPolicy Bypass -File tools\check-setup.ps1`을 실행해 PC 준비 상태를 확인합니다. `[필요]`가 나오면 안내대로 고칩니다.
+4. `develop`에서 Unity Hub로 이 폴더를 엽니다. 프로젝트를 새로 만들지 않습니다.
 5. `.claude/project-config.md`에서 `미정` 항목과 담당 표를 확인합니다.
 6. 개인 메모·로컬 권한은 Git 제외 파일(`CLAUDE.local.md`, `.claude/settings.local.json`)에 둡니다.
 

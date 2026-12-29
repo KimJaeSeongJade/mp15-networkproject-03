@@ -51,7 +51,7 @@
 | 팀 작업 방법 (브랜치·Scene) | `docs/team-workflow.md` |
 | 현재 구현 | 소스코드 |
 | Agent용 설계 문서 | `docs/agent/` (필요할 때만 만든다) |
-| 할 일·일정·진행 상황 | GitHub Issue와 프로젝트 보드 (보드 주소 **미정**) |
+| 할 일·일정·진행 상황 | GitHub Issue와 [프로젝트 보드](https://github.com/users/swchoi-dev/projects/3) (비공개) |
 | 다이어그램 | `docs/diagrams/` (요청받았을 때만 만든다) |
 
 일정, 마감, 작업 순서는 문서에 적지 않는다. Issue와 프로젝트 보드에서 관리한다.
