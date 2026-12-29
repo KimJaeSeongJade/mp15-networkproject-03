@@ -6,6 +6,8 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private InputActionReference _moveAction;
     [SerializeField] private InputActionReference _jumpInput;
     [SerializeField] private float _moveSpeed = 5.6f;
+    [Tooltip("정지 상태에서 최대 이동 속도까지 걸리는 시간(초)")]
+    [SerializeField] private float _accelerationTime = 0.3f;
     [SerializeField] private float _jumpSpeed = 8f;
     [SerializeField] private LayerMask _groundLayer;
     [SerializeField] private float _groundCheckDistance = 0.1f;
@@ -77,10 +79,25 @@ public class PlayerMovement : MonoBehaviour
 
     private void MovePlayer()
     {
-        Vector3 velocity = _moveDirection * _moveSpeed;
+        // 공중에서는 땅을 떠날 때의 수평 속도를 관성으로 유지한다.
+        if (!IsGrounded())
+        {
+            return;
+        }
+
+        Vector3 currentVelocity = _rigidbody.linearVelocity;
+        Vector3 velocity = Vector3.zero;
+
+        // 키를 누른 시간으로 점프 거리를 조절하도록 서서히 가속한다. 키를 떼면 바로 멈춘다.
+        if (_moveDirection != Vector3.zero)
+        {
+            Vector3 horizontalVelocity = new Vector3(currentVelocity.x, 0f, currentVelocity.z);
+            float maxSpeedChange = _moveSpeed / _accelerationTime * Time.fixedDeltaTime;
+            velocity = Vector3.MoveTowards(horizontalVelocity, _moveDirection * _moveSpeed, maxSpeedChange);
+        }
 
         // 낙하와 점프 속도는 물리가 정한 값을 유지한다.
-        velocity.y = _rigidbody.linearVelocity.y;
+        velocity.y = currentVelocity.y;
         _rigidbody.linearVelocity = velocity;
     }
 
