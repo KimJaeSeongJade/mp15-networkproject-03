@@ -63,7 +63,7 @@
 |---|---|
 | Unity 프로젝트 위치 | 저장소 루트 (`Assets/`, `Packages/`, `ProjectSettings/`가 루트에 있다) |
 | 콘텐츠 루트 | `Assets/_Project/` |
-| 외부 에셋 | `Assets/ThirdParty/` (수정 금지. 공개 저장소이므로 재배포가 허용된 것만 올린다) |
+| 외부 에셋 | `Assets/Imports/` (수정 금지. `.gitignore` 대상이라 저장소에 올리지 않는다) |
 | Blender 원본 | `ArtSource/` (저장소 루트, `Assets/` 밖) |
 
 ```text

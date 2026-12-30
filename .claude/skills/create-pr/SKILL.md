@@ -14,7 +14,7 @@ disable-model-invocation: false
 2. `git status`와 diff로 변경 파일을 확인한다.
 3. **보호 대상이 섞였는지 확인한다.** 있으면 되돌리지 말고 보고하고, 확인 전에는 stage하지 않는다.
    - `Assets/_Project/Scenes/Main/` 변경 (담당자가 직접 고친 경우만 허용)
-   - 다른 팀원의 Scene 폴더, `Assets/ThirdParty/`
+   - 다른 팀원의 Scene 폴더, `Assets/Imports/`
    - 의도하지 않은 `ProjectSettings/`·`Packages/`·`.asset` 변경 (Unity가 자동으로 바꾼 것, `unity-guidelines.md` 5장). 새 네트워크 Prefab 때문에 바뀐 Network Prefabs 목록은 함께 넣는다
    - 새 에셋에 `.meta`가 빠졌거나 `.meta`만 남은 파일. `.meta`를 직접 만들지 말고, 사용자에게 Unity Editor를 한 번 클릭해 새로고침해 달라고 한 뒤 다시 확인한다
    - 키·토큰·비밀번호 (이 저장소는 공개다)
