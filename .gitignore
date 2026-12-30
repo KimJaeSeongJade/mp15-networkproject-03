@@ -178,3 +178,6 @@ CLAUDE.local.md
 /[Aa]ssets/Plugins/iOS.meta
 /[Aa]ssets/Plugins/tvOS.meta
 /[Aa]ssets/StreamingAssets.meta
+
+/[Aa]ssets/Imports/
+/[Aa]ssets/Imports.meta
