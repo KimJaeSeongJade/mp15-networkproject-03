@@ -21,7 +21,7 @@ disable-model-invocation: false
 ```text
 최신 develop
    └── feature/12-chain-sync
-           └── PR (Squash) → develop (함께 실행해 확인)
+           └── PR (Merge commit) → develop (함께 실행해 확인)
                        └── PR (Merge commit) → main (확인 완료 후)
 ```
 - 작업 브랜치는 **항상 최신 `develop`** 기준으로 만든다. `main`에서 분기하지 않는다. 작업 브랜치를 `main`에 직접 병합하지 않는다.
@@ -157,16 +157,16 @@ Refs #20
 | PR | 형식 | 예 |
 | --- | --- | --- |
 | Issue 작업(`feature/`, `fix/`) → `develop` | `Merge: #<Issue 번호> <작업 요약>` | `Merge: #83 이메일 로그인 구현` |
-| Issue 없는 `chore/`, `docs/` → `develop` | 4장 커밋 형식 | `docs: 점령전 연장 규칙 반영` |
+| Issue 없는 `chore/`, `docs/` → `develop` | `Merge: <작업 요약>` | `Merge: 점령전 연장 규칙 반영` |
 | `develop` → `main` | `Release: 내용` | `Release: 점령전 플레이 버전` |
 
-- `#` 뒤에는 PR 번호가 아니라 작업한 **Issue 번호**를 쓴다. PR 번호는 Squash할 때 GitHub가 끝에 자동으로 붙인다.
+- `#` 뒤에는 PR 번호가 아니라 작업한 **Issue 번호**를 쓴다.
 - 작업 요약은 한국어로 간결하게 쓴다. 클래스명, 시스템명, 기술 용어는 영어를 유지해도 된다.
-- 병합 커밋 제목은 PR 제목과 같게 한다. 병합하는 사람이 병합 창의 제목을 확인하고, 다르면 PR 제목으로 고친다.
+- 병합 커밋 제목은 PR 제목과 같게 한다. 병합 창에 `Merge pull request #...`가 나오면 병합하는 사람이 PR 제목으로 고친다.
 
 ### 5.2 병합 방식
-- 작업 → `develop`: **Squash and merge**. 기능 하나가 `develop` 기록 한 줄이 된다.
-- `develop` → `main`: **Create a merge commit**. Squash하면 두 브랜치의 기록이 갈라져 다음 병합 때 충돌하므로 쓰지 않는다.
+- 작업 → `develop`, `develop` → `main` 모두 **Create a merge commit**을 쓴다.
+- `develop` → `main`을 Squash하면 두 브랜치의 기록이 갈라져 다음 병합 때 충돌한다.
 
 ## 6. 안전
 - 작업 트리의 미커밋 변경을 임의로 삭제·덮어쓰기·stash하지 않는다.
