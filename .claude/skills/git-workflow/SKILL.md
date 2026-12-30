@@ -34,6 +34,7 @@ disable-model-invocation: false
 - 형식: `feature/<실제 Issue 번호>-<영문 소문자 kebab-case>`. 버그 수정은 `fix/`를 쓴다. 예: Issue `#12` → `feature/12-chain-sync`
 - Issue 제목을 `gh issue view <번호> --json title`로 조회하여 의미를 보존하는 짧은 영문으로 만든다. 공백·특수문자는 `-`로 정리한다.
 - 제목을 조회할 수 없다면 임의로 만들지 말고 확인을 요청한다.
+- Issue 작업 브랜치는 `gh issue develop`으로 만들어 Issue에 연결한다 (`start-issue` 4장).
 - 기존 브랜치를 임의로 이름 변경하거나 중복 생성하지 않는다.
 
 ## 4. 커밋 메시지 (Conventional Commits v1.0.0)
@@ -149,7 +150,7 @@ Refs #20
 - 통합 PR: `develop` → `main` (함께 실행해 본 뒤 별도 요청 시)
 - PR 본문에 관련 Issue(아래 기준), 변경사항, 테스트 방법, 완료조건별 검증 결과(확인함/확인 못 함, 멀티 검증 여부), 바뀐 Scene·Prefab 목록, Main Scene 배치 요청(해당 시)을 적는다.
 - 관련 Issue: 완료조건을 모두 충족했으면 `Closes #번호`, 일부만 구현했거나 충족하지 못한 완료조건이 있으면 `Refs #번호`를 쓴다.
-- `Closes`는 PR이 저장소 **기본 브랜치**에 병합될 때만 Issue를 닫는다. 이 저장소의 기본 브랜치는 `main`이라 `develop`에 병합해도 닫히지 않는다. 병합 후 `issue-workflow` 7단계로 닫는다.
+- `Closes`는 PR이 저장소 **기본 브랜치**에 병합될 때만 Issue를 닫는다. 이 저장소의 기본 브랜치는 `main`이라 `develop` 대상 PR은 Issue에 자동으로 연결되지도, 병합할 때 닫히지도 않는다. 연결은 `issue-workflow` 5.2, 종료는 7단계로 따로 한다.
 - Agent는 PR을 병합하지 않는다.
 
 ### 5.1 PR 제목
