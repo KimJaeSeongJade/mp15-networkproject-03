@@ -2,7 +2,7 @@
 프로젝트 고유 설정 (팀 공용, Git으로 공유)
 - 자동 로드되지 않는다. 규칙·스킬이 필요한 시점에 직접 읽는다.
 - "미정"은 아직 팀이 정하지 않은 값이다. Agent는 추측해서 채우지 않고 사용자에게 묻는다.
-- 인증 토큰·비밀번호·API 키를 쓰지 않는다. Firebase 앱 설정 파일(`google-services*.json`)은 예외이고, 서비스 계정 키는 금지다. 팀원 이름·GitHub 로그인은 공개되므로 동의받고 적고, 이메일은 적지 않는다.
+- 인증 토큰·비밀번호·API 키를 쓰지 않는다. Firebase 앱 설정 파일(`Assets/google-services.json`)은 예외이고, 서비스 계정 키는 금지다. 팀원 이름·GitHub 로그인은 공개되므로 동의받고 적고, 이메일은 적지 않는다.
 -->
 
 # 프로젝트 설정
@@ -28,7 +28,7 @@
 | 대상 플랫폼 | Windows PC | 확정 |
 | 네트워크 | Netcode for GameObjects `2.14.0` (3.x로 올리지 않는다) + Multiplayer Services `2.6.0`, **Distributed Authority** | 확정 (시험 필요) |
 | 사슬 | 각자 자기 캐릭터를 움직이고 짝과의 거리 제한을 로컬에서 계산 | 확정 (시험 필요) |
-| 로그인 | Firebase Authentication 이메일 로그인. SDK는 각자 가져온다 (버전 **미정**, 최성원이 하나로 정해 알린다) | 확정 (시험 필요) |
+| 로그인 | Firebase Authentication 이메일 로그인. Firebase Unity SDK `14.3.0`(Auth, Database)을 각자 가져온다 (`docs/team-workflow.md` 3장) | 확정 (시험 필요) |
 | 기록 저장 | Unity Cloud Save `3.4.2` | 확정 (시험 필요) |
 | 멀티 테스트 | Multiplayer Play Mode `2.0.2` (한 PC에서 최대 4명), Multiplayer Tools `2.2.13` (네트워크 상태 확인) | 확정 |
 | 카메라 | Cinemachine `3.1.8` | 확정 |
@@ -41,7 +41,7 @@
 - Firebase Unity SDK는 데스크톱을 Unity Editor 개발용으로만 공식 지원한다. **Windows 빌드에서 로그인이 되는지** 먼저 확인한다. 안 되면 Firebase Auth REST API로 이메일 로그인을 유지한다.
 - Firebase 로그인과 Unity 서비스(세션, Cloud Save)의 계정은 Unity Authentication의 OpenID Connect로 연결한다. 같은 시험에서 확인한다.
 - 호스트 이어받기가 안 되면 "호스트가 나가면 경기를 끝내고 로비로 이동"을 대안으로 삼는다.
-- Firebase 앱 설정 파일(`google-services.json`, `google-services-desktop.json`)은 저장소에 올려 함께 쓴다. **서비스 계정 키는 절대 올리지 않는다.** SDK는 커밋하지 않고 네 명이 같은 버전을 각자 가져온다 (`docs/team-workflow.md` 3장).
+- Firebase 앱 설정 파일은 원본 `Assets/google-services.json`만 저장소에 올려 함께 쓴다. `google-services-desktop.json`은 Unity가 원본에서 다시 만들므로 올리지 않는다. **서비스 계정 키는 절대 올리지 않는다.** SDK는 커밋하지 않고 네 명이 같은 버전을 각자 가져온다 (`docs/team-workflow.md` 3장).
 - 패키지 설치는 확정 항목이어도 사용자 승인을 받는다. 위 표의 네트워크 패키지와 Unity Cloud 연결은 이미 들어 있다 (`docs/team-workflow.md` 3장). Firebase는 저장소에 넣지 않는다.
 
 ## 문서

@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "844555506739",
+    "firebase_url": "https://high-king-dd0f0-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "high-king-dd0f0",
+    "storage_bucket": "high-king-dd0f0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:844555506739:android:3f121fb7177a912d877f46",
+        "android_client_info": {
+          "package_name": "com.or_rock.high_king"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCE1vY4hbqBg09G57RDN2OUbW1NYEbgab4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
