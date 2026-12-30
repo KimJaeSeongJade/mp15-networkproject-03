@@ -15,7 +15,7 @@
 | 통합 브랜치 | `develop` (기본 작업 기준, PR 대상) |
 | 작업 브랜치 | `feature/<Issue번호>-<영문-kebab>`, 버그는 `fix/<Issue번호>-<영문-kebab>` |
 | Issue 없는 설정·문서 정리, Main Scene 배치 | `chore/<영문-kebab>`, `docs/<영문-kebab>` |
-| 병합 전략 | 작업 브랜치 → `develop`: **Squash** / `develop` → `main`: **Merge commit** |
+| 병합 전략 | 작업 브랜치 → `develop`, `develop` → `main` 모두 **Create a merge commit** |
 | PR 승인 | 1명 |
 | Issue 라벨 | `enhancement`(기능·개선) / `bug` / `documentation` |
 | 커밋 scope | `network`, `player`, `chain`, `items`, `capture`, `room`, `ui`, `account`, `art`, `unity` |
