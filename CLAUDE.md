@@ -44,7 +44,7 @@
 - **Issue:** 개발 작업은 GitHub Issue 기준으로 한다. 새로 만들기 전에 중복을 검색한다. 조회하지 않은 Issue 번호·상태·URL을 만들지 않는다. 시작하면 `In progress`, PR을 올리면 `In review`, 병합과 완료조건을 확인하면 `Done`으로 관리하고 브랜치와 PR을 Issue의 Development에 연결한다 (`issue-workflow` 스킬 5장).
 - **승인:** 계획 확인 한 번, 결과 확인 후 커밋·Push·PR 한 번이 기본이다 (`behavior-guidelines.md` 5장).
 - **문서:** 일정과 마감을 적지 않는다. 일정은 GitHub Issue와 프로젝트 보드에서 관리한다. 작업 일지·결과 보고서·일회성 요약 Markdown을 만들지 않는다. 결과는 최종 응답으로 보고한다.
-- **AI 생성 UI/아트:** 라이선스·해상도·피벗을 확인한 뒤 반영한다. 직접 만들거나 AI로 생성한 것은 `Assets/_Project/`, 외부에서 받은 것은 `Assets/ThirdParty/`에 둔다.
+- **AI 생성 UI/아트:** 라이선스·해상도·피벗을 확인한 뒤 반영한다. 직접 만들거나 AI로 생성한 것은 `Assets/_Project/`, 외부에서 받은 것은 `Assets/Imports/`에 둔다.
 - 키·토큰·비밀번호와 개인 설정(`.claude/settings.local.json`, `CLAUDE.local.md`)을 커밋하지 않는다. 이 저장소는 **공개**다.
 
 ## 프로젝트 고유 제약
