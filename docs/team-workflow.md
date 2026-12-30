@@ -105,9 +105,11 @@ Assets/StreamingAssets.meta
 3. 계획을 읽고 승인한다. (첫 번째 확인)
 4. 내 Test Scene에서 직접 실행해 본다. 네트워크 기능은 두 명 이상을 띄운다. 한 PC에서는 Multiplayer Play Mode로 띄울 수 있다.
 5. 결과가 맞으면 `/create-pr 12`로 올린다. (두 번째 확인) 웹이나 GitHub Desktop에서 PR을 직접 만들 때는 대상(base)을 **`develop`으로 바꾼다.** 기본값은 `main`이다.
-6. 다른 팀원이 보고 승인한 뒤 Squash and merge한다. 네트워크 동작이 바뀌는 PR은 최성원이 본다. 자기 PR은 자기가 승인할 수 없다.
+   - 제목은 `Merge: #83 이메일 로그인 구현`처럼 **Issue 번호**와 한국어 요약으로 쓴다. PR 번호가 아니다. Issue가 없는 `chore`, `docs` PR은 커밋 형식(`docs: 규칙 정리`)을 쓴다.
+   - 본문에는 완료조건을 모두 충족했으면 `Closes #83`, 아직 남았으면 `Refs #83`을 적는다.
+6. 다른 팀원이 보고 승인한 뒤 Squash and merge한다. 병합 창의 커밋 제목이 PR 제목과 다르면 PR 제목으로 고친다. 네트워크 동작이 바뀌는 PR은 최성원이 본다. 자기 PR은 자기가 승인할 수 없다.
    - 고쳐 달라는 의견을 받으면 같은 브랜치에서 고치고 `/create-pr 12`를 다시 실행한다. 새 PR을 만들지 않는다.
-7. 병합한 뒤 Issue를 닫는다. 기본 브랜치가 `main`이라 자동으로 닫히지 않는다. GitHub에서 **Close issue**를 누르거나 Claude에게 "Issue 12번 병합했어"라고 말한다.
+7. 병합한 뒤 완료조건이 모두 끝났는지 보고 Issue를 닫는다. 기본 브랜치가 `main`이라 `Closes`를 적어도 `develop` 병합으로는 자동으로 닫히지 않는다. GitHub에서 **Close issue**를 누르거나 Claude에게 "Issue 12번 병합했어"라고 말한다. `Refs`로 올린 Issue는 열어 둔다.
 8. 병합되면 `git switch develop`, `git pull`을 하고 다음 작업은 새 브랜치에서 시작한다.
    - GitHub Desktop: **Current Branch**에서 `develop`을 고르고 **Fetch origin**을 누른 뒤, **Pull origin**이 나타나면 누른다.
 

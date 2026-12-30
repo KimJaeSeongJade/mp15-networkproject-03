@@ -76,8 +76,8 @@ disable-model-invocation: false
 - 설명은 변경 내용을 간결하게 쓴다. **한국어와 영어를 자연스럽게 혼용한다.** 클래스명, 시스템명, 기술 용어는 영어를 유지해도 된다. 끝 마침표 없이, 제목 전체 72자 이내를 권장한다.
 - 기존 `[feat]`, `[fix]` 같은 대괄호 형식은 쓰지 않는다.
 - body는 필요할 때만 무엇을·왜 바꿨는지 쓴다.
-- GitHub Issue 번호는 제목에 넣지 않고 필요 시 footer에 `Refs #12`로 쓴다. Issue를 닫는 `Closes #12`는 PR 본문에만 쓴다 (5장).
-- `develop` → `main` Merge commit 제목(5.1)과 `git revert` 기본 메시지(`Revert "..."`)는 형식 검증 대상에서 제외한다.
+- GitHub Issue 번호는 커밋 제목에 넣지 않고 (PR 제목은 5.1을 따른다) 필요 시 footer에 `Refs #12`로 쓴다. Issue를 닫는 `Closes #12`는 PR 본문에만 쓴다 (5장).
+- PR 제목을 그대로 쓰는 병합 커밋 제목(5.1)과 `git revert` 기본 메시지(`Revert "..."`)는 형식 검증 대상에서 제외한다.
 
 예:
 ```text
@@ -147,17 +147,21 @@ Refs #20
 ## 5. PR 정책
 - 작업 PR: `feature/…`·`fix/…`·`chore/…`·`docs/…` → `develop`. PR을 만들 때 대상 브랜치를 `--base develop`으로 명시한다.
 - 통합 PR: `develop` → `main` (함께 실행해 본 뒤 별도 요청 시)
-- PR 본문에 관련 Issue(`Closes #번호`, 일부만 끝났으면 `Refs #번호`), 변경사항, 테스트 방법, 완료조건별 검증 결과(확인함/확인 못 함, 멀티 검증 여부), 바뀐 Scene·Prefab 목록, Main Scene 배치 요청(해당 시)을 적는다.
+- PR 본문에 관련 Issue(아래 기준), 변경사항, 테스트 방법, 완료조건별 검증 결과(확인함/확인 못 함, 멀티 검증 여부), 바뀐 Scene·Prefab 목록, Main Scene 배치 요청(해당 시)을 적는다.
+- 관련 Issue: 완료조건을 모두 충족했으면 `Closes #번호`, 일부만 구현했거나 충족하지 못한 완료조건이 있으면 `Refs #번호`를 쓴다.
 - `Closes`는 PR이 저장소 **기본 브랜치**에 병합될 때만 Issue를 닫는다. 이 저장소의 기본 브랜치는 `main`이라 `develop`에 병합해도 닫히지 않는다. 병합 후 `issue-workflow` 7단계로 닫는다.
 - Agent는 PR을 병합하지 않는다.
 
 ### 5.1 PR 제목
 | PR | 형식 | 예 |
 | --- | --- | --- |
-| 작업 → `develop` | 4장 커밋 형식 (Squash 커밋 제목이 된다) | `feat(chain): 짝 사이 거리 제한 구현` |
+| Issue 작업(`feature/`, `fix/`) → `develop` | `Merge: #<Issue 번호> <작업 요약>` | `Merge: #83 이메일 로그인 구현` |
+| Issue 없는 `chore/`, `docs/` → `develop` | 4장 커밋 형식 | `docs: 점령전 연장 규칙 반영` |
 | `develop` → `main` | `Release: 내용` | `Release: 점령전 플레이 버전` |
 
-- PR 번호는 제목에 쓰지 않는다. GitHub가 자동으로 붙인다.
+- `#` 뒤에는 PR 번호가 아니라 작업한 **Issue 번호**를 쓴다. PR 번호는 Squash할 때 GitHub가 끝에 자동으로 붙인다.
+- 작업 요약은 한국어로 간결하게 쓴다. 클래스명, 시스템명, 기술 용어는 영어를 유지해도 된다.
+- 병합 커밋 제목은 PR 제목과 같게 한다. 병합하는 사람이 병합 창의 제목을 확인하고, 다르면 PR 제목으로 고친다.
 
 ### 5.2 병합 방식
 - 작업 → `develop`: **Squash and merge**. 기능 하나가 `develop` 기록 한 줄이 된다.
