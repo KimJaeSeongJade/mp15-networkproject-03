@@ -38,7 +38,7 @@
 
 모드와 무관하게 **항상 승인이 필요한 작업**:
 - Commit, Push, PR 생성: 결과를 보여 주고 **한 번에** 승인받는다. PR 병합은 Agent가 하지 않는다
-- GitHub 쓰기 (예: Issue 생성·본문·라벨·담당자·댓글·Close, PR 댓글): 계획에 넣어 함께 승인받는다
+- GitHub 쓰기 (예: Issue 생성·본문·라벨·담당자·댓글·Close, PR 댓글): 계획에 넣어 함께 승인받는다. 상태 변경, Development 연결, 병합이 확인된 Issue의 완료 처리는 `issue-workflow` 스킬 절차대로 하고 따로 묻지 않는다
 - 브랜치 삭제, 기존 변경 폐기, 배포 설정 변경
 - 패키지·의존성·Assembly Definition 추가, `ProjectSettings/` 변경
 

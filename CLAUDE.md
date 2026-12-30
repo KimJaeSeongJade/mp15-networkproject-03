@@ -41,7 +41,7 @@
 - **Unity YAML:** `.unity`·`.prefab`·`.meta`를 텍스트로 편집하지 않는다. 셸 명령(`sed` 등)으로 우회하지도 않는다.
 - **커밋:** `type(scope): 설명` (예: `feat(chain): 사슬 길이 제한 추가`). `[feat]` 형식은 쓰지 않는다.
 - **PR 제목:** Issue 작업은 `Merge: #<Issue번호> <한국어 작업 요약>`이다 (예: `Merge: #83 이메일 로그인 구현`). 나머지 PR 제목과 `Closes`·`Refs` 기준은 `git-workflow` 스킬 5장을 따른다.
-- **Issue:** 개발 작업은 GitHub Issue 기준으로 한다. 새로 만들기 전에 중복을 검색한다. 조회하지 않은 Issue 번호·상태·URL을 만들지 않는다.
+- **Issue:** 개발 작업은 GitHub Issue 기준으로 한다. 새로 만들기 전에 중복을 검색한다. 조회하지 않은 Issue 번호·상태·URL을 만들지 않는다. 시작하면 `In progress`, PR을 올리면 `In review`, 병합과 완료조건을 확인하면 `Done`으로 관리하고 브랜치와 PR을 Issue의 Development에 연결한다 (`issue-workflow` 스킬 5장).
 - **승인:** 계획 확인 한 번, 결과 확인 후 커밋·Push·PR 한 번이 기본이다 (`behavior-guidelines.md` 5장).
 - **문서:** 일정과 마감을 적지 않는다. 일정은 GitHub Issue와 프로젝트 보드에서 관리한다. 작업 일지·결과 보고서·일회성 요약 Markdown을 만들지 않는다. 결과는 최종 응답으로 보고한다.
 - **AI 생성 UI/아트:** 라이선스·해상도·피벗을 확인한 뒤 반영한다. 직접 만들거나 AI로 생성한 것은 `Assets/_Project/`, 외부에서 받은 것은 `Assets/ThirdParty/`에 둔다.

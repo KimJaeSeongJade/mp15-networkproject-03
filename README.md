@@ -45,9 +45,9 @@
 7. 개인 메모·로컬 권한은 Git 제외 파일(`CLAUDE.local.md`, `.claude/settings.local.json`)에 둡니다.
 
 ## 일상 개발 루프
-1. **시작:** `/start-issue <번호>`로 이슈와 `docs/spec.md`의 관련 장, 완성 기준을 읽고 최신 `develop`에서 작업 브랜치를 만듭니다.
+1. **시작:** `/start-issue <번호>`로 이슈와 `docs/spec.md`의 관련 장, 완성 기준을 읽고 최신 `develop`에서 Issue에 연결된 작업 브랜치를 만듭니다. Issue는 `In progress`가 됩니다.
 2. **구현·검증:** 기능은 Prefab 중심으로 만들고 본인 `Test_*.unity` 씬에서 검증합니다. 네트워크 기능은 2인 이상 클라이언트로 확인합니다.
-3. **PR:** `/create-pr <번호>`로 보호 대상 파일·`.meta` 누락·테스트 여부를 확인한 뒤 `develop` 대상 PR을 올립니다. 병합한 뒤에는 Issue를 직접 닫습니다.
+3. **PR:** `/create-pr <번호>`로 보호 대상 파일·`.meta` 누락·테스트 여부를 확인한 뒤 `develop` 대상 PR을 올립니다. Issue는 `In review`가 됩니다. 병합한 뒤 "Issue 12번 병합했어"라고 말하면 완료조건을 확인하고 Issue를 닫습니다.
 4. **문서 반영:** 규칙 변경은 `docs/spec.md` 먼저 수정하고, 사람용 기술문서·다이어그램이 필요할 때만 `write-tech-doc` 스킬을 호출합니다.
 
 ## 문서·스킬 선택 치트시트
