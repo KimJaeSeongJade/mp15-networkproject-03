@@ -78,12 +78,12 @@ Network Prefabs 목록은 새 네트워크 Prefab과 **같은 PR**에 넣는다.
 - Console에 빨간 오류가 없다.
 - `Assets/Firebase/Editor/`에 `FirebaseAuth_version-14.3.0_manifest.txt`와 `FirebaseDatabase_version-14.3.0_manifest.txt`가 있다.
 - `Assets/StreamingAssets/google-services-desktop.json`이 자동으로 생긴다. 없으면 `Assets/google-services.json`을 우클릭해 **Reimport**한다.
-- `git status`에 `Assets/Firebase/` 같은 SDK 파일이 보이지 않는다.
+- `git status`에 새로 생긴 변경이 없다. 보이면 커밋하지 말고 최성원에게 알린다.
 
 **Git에 올리지 않는 것**
 - SDK와 External Dependency Manager: 약 240MB이고 GitHub 파일 제한(100MB)에 가까운 파일도 있다. 같은 버전을 받으면 내용이 같다.
 - `google-services-desktop.json`, `FirebaseApp.androidlib`: Unity가 `google-services.json`에서 다시 만든다. 올리면 PC마다 불필요한 변경이 생긴다.
-- 빈 상위 폴더의 `.meta`: SDK를 가져오면 아래 다섯 개가 변경 목록에 나타난다. GUID가 PC마다 다르므로 커밋하지 않는다. 그 폴더에 우리 에셋을 처음 넣는 PR에서만 함께 올린다.
+- SDK 때문에 생긴 상위 폴더의 `.meta` 다섯 개: GUID가 PC마다 다르게 만들어진다.
 
 ```text
 Assets/Editor Default Resources.meta
@@ -93,7 +93,9 @@ Assets/Plugins/tvOS.meta
 Assets/StreamingAssets.meta
 ```
 
-매번 보이는 것이 불편하면 위 다섯 줄을 내 PC의 `.git/info/exclude`에 넣는다. 이 파일은 공유되지 않는다. 그 폴더에 우리 에셋을 넣게 되면 해당 줄을 지운다.
+위 항목은 모두 `.gitignore`에 있어 각자 설정할 것이 없다.
+
+**`Plugins`나 `StreamingAssets` 같은 폴더에 우리 에셋을 처음 넣을 때**는 `.gitignore`의 "Firebase SDK local parent folder metadata"에서 그 폴더와 상위 폴더의 줄을 지우고, 에셋과 폴더 `.meta`를 같은 PR에 올린다. 예를 들어 `Assets/Plugins/iOS/`에 넣으면 `Plugins.meta`와 `Plugins/iOS.meta` 두 줄을 지운다. 그대로 두면 폴더 `.meta`가 빠진 채 올라간다. 다른 팀원이 Pull하면 자기 PC에 있던 `.meta`가 팀 것으로 바뀐다.
 
 ## 4. 하루 흐름
 일정은 GitHub Issue로 올리고 프로젝트 보드에서 관리한다. 문서에는 날짜를 적지 않는다.

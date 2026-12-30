@@ -170,3 +170,11 @@ CLAUDE.local.md
 # Firebase generated Android resources
 /[Aa]ssets/Plugins/Android/FirebaseApp.androidlib/
 /[Aa]ssets/Plugins/Android/FirebaseApp.androidlib.meta
+
+# Firebase SDK local parent folder metadata
+# 이 폴더에 Git으로 관리할 에셋을 추가하면 그 폴더와 상위 폴더의 .meta 줄을 지우고 .meta를 함께 올린다
+/[Aa]ssets/Editor Default Resources.meta
+/[Aa]ssets/Plugins.meta
+/[Aa]ssets/Plugins/iOS.meta
+/[Aa]ssets/Plugins/tvOS.meta
+/[Aa]ssets/StreamingAssets.meta
