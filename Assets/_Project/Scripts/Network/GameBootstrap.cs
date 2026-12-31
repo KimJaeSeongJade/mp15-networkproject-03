@@ -1,4 +1,5 @@
 using System;
+using System.Text.RegularExpressions;
 using Cysharp.Threading.Tasks;
 using Unity.Services.Authentication;
 using Unity.Services.Core;
@@ -19,7 +20,20 @@ public class GameBootstrap : MonoBehaviour
 
     public static GameBootstrap Instance { get; private set; }
 
+    // 개발용 플레이어 번호. 로그인 프로필과 같은 실행 이름의 끝 숫자이고, 숫자가 없으면 1이다.
+    // 메인 Editor는 1, Multiplayer Play Mode의 "Player 2"는 2가 된다.
+    public static int DevelopmentPlayerNumber
+    {
+        get
+        {
+            Match number = Regex.Match(GetDevelopmentPlayerName(), "[1-9][0-9]?$");
+            return number.Success ? int.Parse(number.Value) : 1;
+        }
+    }
+
     public IAuthService AuthService { get; private set; }
+
+    public SessionManager SessionManager { get; private set; }
 
     // 게임 흐름을 끄면 null이다.
     public GameFlowManager FlowManager { get; private set; }
@@ -29,7 +43,7 @@ public class GameBootstrap : MonoBehaviour
     public async UniTask InitializeAsync()
     {
         InitializationOptions options = new();
-        options.SetProfile(GetDevelopmentProfile());
+        options.SetProfile(DevelopmentProfilePrefix + GetDevelopmentPlayerName());
         await UnityServices.InitializeAsync(options);
     }
 
@@ -52,6 +66,7 @@ public class GameBootstrap : MonoBehaviour
         }
 
         AuthService = new AnonymousAuthService();
+        SessionManager = new SessionManager();
 
         if (_startGameFlow)
         {
@@ -78,18 +93,20 @@ public class GameBootstrap : MonoBehaviour
         }
 
         FlowManager?.Dispose();
+        // 세션에서 나가려면 로그인이 유지되어 있어야 하므로 인증보다 먼저 정리한다.
+        SessionManager?.Dispose();
         AuthService?.Dispose();
         Instance = null;
     }
 
-    // 한 PC에서 띄운 사람마다 다른 계정이 되도록 프로필을 나눈다.
+    // 한 PC에서 띄운 사람을 구분하는 이름. 사람마다 다른 계정이 되도록 프로필을 나누는 데 쓴다.
     // Multiplayer Play Mode는 실행 인자 -name에 "Player 2"처럼 넘긴다. 프로필 이름에는 공백을 쓸 수 없어 뺀다.
-    private static string GetDevelopmentProfile()
+    private static string GetDevelopmentPlayerName()
     {
         string[] arguments = Environment.GetCommandLineArgs();
         int nameIndex = Array.IndexOf(arguments, "-name") + 1;
         bool hasName = nameIndex > 0 && nameIndex < arguments.Length;
 
-        return DevelopmentProfilePrefix + (hasName ? arguments[nameIndex].Replace(" ", string.Empty) : DefaultPlayerName);
+        return hasName ? arguments[nameIndex].Replace(" ", string.Empty) : DefaultPlayerName;
     }
 }

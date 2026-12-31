@@ -103,7 +103,7 @@ Assets/StreamingAssets.meta
 1. Unity를 닫거나 저장하고 `develop`을 최신으로 받는다.
 2. Claude Code에서 `/start-issue 12`로 시작한다. 계획을 승인하면 Issue가 `In progress`로 바뀌고, Issue에 연결된 브랜치가 만들어진다.
 3. 계획을 읽고 승인한다. (첫 번째 확인)
-4. 내 Test Scene에서 직접 실행해 본다. 네트워크 기능은 두 명 이상을 띄운다. 한 PC에서는 Multiplayer Play Mode로 띄울 수 있다.
+4. 내 Test Scene에서 직접 실행해 본다. 네트워크 기능은 두 명 이상을 띄운다. 한 PC에서는 Multiplayer Play Mode로 띄울 수 있다. 방법은 5장에 있다.
 5. 결과가 맞으면 `/create-pr 12`로 올린다. (두 번째 확인) 웹이나 GitHub Desktop에서 PR을 직접 만들 때는 대상(base)을 **`develop`으로 바꾼다.** 기본값은 `main`이다.
    - 제목은 `Merge: #83 이메일 로그인 구현`처럼 **Issue 번호**와 한국어 요약으로 쓴다. PR 번호가 아니다. Issue가 없는 `chore`, `docs` PR은 `Merge: 규칙 정리`처럼 번호만 뺀다.
    - 본문에는 완료조건을 모두 충족했으면 `Closes #83`, 아직 남았으면 `Refs #83`을 적는다.
@@ -123,3 +123,88 @@ Assets/StreamingAssets.meta
 2. Claude에게 "이 브랜치의 PR 충돌을 확인하고 `develop`을 내 브랜치에 합쳐줘"라고 말한다.
 3. 코드는 양쪽 내용을 보고 합친다. Scene·Prefab은 어느 쪽을 남길지 정하고, 빠진 쪽은 Unity에서 다시 작업한다. **GitHub 웹 편집기로 Scene·Prefab을 고치지 않는다.**
 4. Unity에서 실행해 확인한 뒤 `/create-pr 12`로 다시 올린다.
+
+## 5. 네트워크 시험 환경
+`Assets/_Project/Prefabs/Development/DevelopmentNetworkRoot.prefab` 하나를 내 Test Scene에 놓고 Play하면, 익명 로그인부터 세션 접속과 캐릭터 생성까지 자동으로 된다. 예시는 `Scenes/ChoiSungWon/Test_ChoiSungWon.unity`에 있다.
+
+### 개발용과 정식 게임
+| | 개발용 | 정식 게임 |
+|---|---|---|
+| 시작용 Prefab | `DevelopmentNetworkRoot` | `NetworkBootstrap` |
+| 놓는 곳 | 개인 Test Scene | `Login` |
+| 접속과 캐릭터 생성 | `DevConnection`, `DevPlayerSpawner`가 자동으로 | 로그인·파티·매칭·로비 UI와 정식 PlayerSpawner가 공통 서비스 API로 |
+| 참여 조건 | 1명도 캐릭터를 만들고 시험할 수 있다 | 완성된 2인 1팀 |
+
+- `DevelopmentNetworkRoot`는 개발과 시험에만 쓴다. Editor와 Development 빌드에서만 동작하고, 배포용 빌드에서는 접속하지 않는다.
+- **`DevelopmentNetworkRoot`를 지운다고 정식 게임 흐름이 시작되지는 않는다.** 정식 게임은 `NetworkBootstrap`을 놓고, `LoginUI`, `PartyUI`, `MatchingUI`, `LobbyUI`와 각 게임 단계가 `IAuthService`, `SessionManager`, `GameFlowManager`를 쓰도록 담당자가 따로 구현한다. 참가코드 입장처럼 아직 없는 기능은 해당 Issue에서 추가한다.
+- **게임플레이 코드에서 `Scripts/Development/`의 클래스(`DevConnection`, `DevPlayerSpawner`, `DevSessionPanel`)를 쓰지 않는다.** 정식 게임에는 없는 클래스다. 접속 상태는 `GameBootstrap.Instance.SessionManager`에서 읽는다.
+- 플레이어, 팀, 짝 정보는 #50에서 공통으로 제공할 예정이다. 그전에 기능마다 따로 만들지 않는다.
+
+### 내 Test Scene에 놓기
+1. Test Scene에 `NetworkManager`나 `GameBootstrap`이 이미 있으면 지운다.
+2. `DevelopmentNetworkRoot`를 Scene의 맨 위 단계에 놓는다. 캐릭터는 이 위치에서 오른쪽으로 2m씩 떨어져 생긴다.
+3. 시험할 맵 Prefab을 놓는다.
+4. 놓은 `DevelopmentNetworkRoot`의 `DevPlayerSpawner > Player Prefabs`에 내 Player Prefab을 넣는다. 위에서부터 1번 슬롯이다.
+   - Player Prefab은 루트에 `NetworkObject`가 있고 `Assets/DefaultNetworkPrefabs.asset`에 등록되어 있어야 한다.
+   - 함께 접속하는 사람은 모두 같은 Player Prefab과 등록 목록을 가지고 있어야 한다.
+5. Scene을 저장하고 Play한다.
+
+- **Inspector에서 바꾼 값은 내 Scene에만 둔다.** `Session Key`, `Slot Offset`, `Player Prefabs`를 원본 Prefab에 **Apply하지 않는다.** 적용하면 모두의 설정이 바뀐다.
+- 기본으로 든 `DevPlayer_` 캐릭터 4종은 동기화 확인용이라 움직이지 않는다. 이동은 플레이어 담당자가 만든 Prefab을 넣어 시험한다.
+- 캐릭터가 보이지 않으면 `Assets/Imports/`에 캐릭터 에셋이 있는지 확인한다.
+
+| 항목 | 뜻 |
+|---|---|
+| `Auto Connect` | Play하면 자동으로 접속한다. 끄면 `F8`로 접속한다 |
+| `Show Debug Panel` | 왼쪽 위 상태 패널과 단축키. 꺼도 자동 접속은 된다 |
+| `Session Key` | **혼자 개발할 때는 비워 둔다.** 비우면 같은 PC에서 같은 Scene을 연 사람끼리만 모인다. 여러 PC가 함께할 때만 같은 키를 적는다 |
+| `Max Players` | 세션의 최대 인원(1~8). 처음 들어온 사람의 값이 쓰인다 |
+| `Slot Offset` | **PC마다** 정하는 수. Multiplayer Play Mode의 플레이어 번호에 자동으로 더해져 슬롯이 된다 |
+
+| 키 | 동작 |
+|---|---|
+| `F6` | 로그인만 한다 |
+| `F7` | 진행 중인 로그인이나 접속을 취소한다 |
+| `F8` | 접속한다. 필요하면 로그인부터 한다 |
+| `F9` | 세션에서 나간다 |
+
+단축키는 지금 선택된 창에만 전달된다.
+
+### 한 PC에서 여러 명
+1. **Window → Multiplayer → Multiplayer Play Mode**에서 `Player 2`~`Player 4`를 켠다.
+2. 메인 Editor에서 Play한다. 메인 Editor가 1번, `Player 2`가 2번 슬롯을 쓴다.
+3. 4명을 띄우면 메모리를 많이 쓴다. 느리면 2명으로 시험한다.
+
+Development 빌드를 함께 띄울 때는 실행 인자로 번호를 정한다. 예: `빌드이름.exe -name "Player 5"`
+
+### 여러 PC에서 함께
+1. 모든 PC가 **같은 커밋**을 받고 `Assets/Imports/`도 같게 맞춘다.
+2. **같은 Scene**을 연다. Scene이 다르면 늦게 온 쪽이 먼저 온 쪽의 Scene으로 옮겨질 수 있다.
+3. 모두 같은 `Session Key`를 넣는다. 저장소가 공개이므로 비밀번호 같은 값을 쓰지 않는다.
+4. 슬롯 범위가 겹치지 않게 PC마다 `Slot Offset`을 정한다. 예: 두 PC가 2명씩이면 첫 PC는 `0`(1~2번 슬롯), 둘째 PC는 `2`(3~4번 슬롯). 겹쳐도 접속은 되지만 같은 자리에 생긴다
+5. **한 PC가 모두 접속한 뒤** 다음 PC가 Play한다.
+6. 시험이 끝나면 `Session Key`와 `Slot Offset` 변경을 커밋하지 않는다.
+
+### 개발용 Session Key와 정식 참가코드
+| | 개발용 `Session Key` | 정식 참가코드 |
+|---|---|---|
+| 정하는 쪽 | 시험하는 사람이 Inspector에 적는다 | Unity 서비스가 방마다 발급한다 |
+| 방이 없을 때 | 새로 만든다 | 들어가지 못한다 |
+| 용도 | Editor와 Development 빌드 시험 | 실제 플레이어의 방 입장 (#49에서 구현) |
+
+`Session Key`를 정식 방 입장에 쓰지 않는다.
+
+### 끝낼 때
+- **Editor:** Play를 끄면 된다. 바로 다시 Play해도 접속된다.
+- **Development 빌드:** `F9`로 나가 패널의 세션이 `Disconnected`가 된 뒤 창을 닫는다. 이렇게 하면 바로 다시 실행해도 접속된다.
+- 빌드 창을 바로 닫으면 참가 기록이 서버에 한동안 남는다. 그동안 같은 이름으로 다시 실행하면 `player is already a member of the session`이 나오고, 남은 기록도 최대 인원에 들어간다. 시험에서는 약 2분 뒤 지워졌지만 항상 그 시간이라는 보장은 없다. 급하면 `-name`을 다른 번호로 실행한다.
+
+### 알려진 문제
+| 증상 | 확인한 것 | 대처 |
+|---|---|---|
+| 한 명이 나갈 때 다른 사람도 끊긴다 | 4명 자동 접속 7회 중 1회 나왔다. **확인됨:** SDK가 나간 사람을 참가자 목록의 순번으로 찾아서, 기기마다 순서가 다르면 다른 사람이 끊긴다. **추정:** 거의 동시에 접속할 때 순서가 달라진다 | 끊긴 사람이 `F8`로 다시 접속한다 |
+| 접속 중 `Failed to start the network manager` | 가끔 나오고 원인은 아직 모른다. 4명 시험 7회에서는 나오지 않았다 | `F8`로 다시 접속한다 |
+
+자동 접속은 번호마다 2초씩 늦게 시작한다. 첫 번째 문제를 **줄이려는 개발용 임시 방법이고 해결책이 아니다.** Editor마다 Play에 들어가는 속도가 달라 간격이 더 짧아질 수 있고, PC 사이에는 적용되지 않는다. 두 문제와 빌드 종료 문제는 #51을 비롯한 후속 네트워크 Issue에서 다룬다.
+
+**여러 PC 시험:** 같은 `Session Key`로 같은 세션에 접속하는 것까지 확인했다. PC 사이의 위치·회전 동기화, 퇴장과 재접속, 여러 PC의 동시 접속은 아직 확인하지 않았다.
