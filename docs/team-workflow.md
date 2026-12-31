@@ -136,6 +136,7 @@ Assets/StreamingAssets.meta
 | 참여 조건 | 1명도 캐릭터를 만들고 시험할 수 있다 | 완성된 2인 1팀 |
 
 - `DevelopmentNetworkRoot`는 개발과 시험에만 쓴다. Editor와 Development 빌드에서만 동작하고, 배포용 빌드에서는 접속하지 않는다.
+- **`DevelopmentNetworkRoot`를 지운다고 정식 게임 흐름이 시작되지는 않는다.** 정식 게임은 `NetworkBootstrap`을 놓고, `LoginUI`, `PartyUI`, `MatchingUI`, `LobbyUI`와 각 게임 단계가 `IAuthService`, `SessionManager`, `GameFlowManager`를 쓰도록 담당자가 따로 구현한다. 참가코드 입장처럼 아직 없는 기능은 해당 Issue에서 추가한다.
 - **게임플레이 코드에서 `Scripts/Development/`의 클래스(`DevConnection`, `DevPlayerSpawner`, `DevSessionPanel`)를 쓰지 않는다.** 정식 게임에는 없는 클래스다. 접속 상태는 `GameBootstrap.Instance.SessionManager`에서 읽는다.
 - 플레이어, 팀, 짝 정보는 #50에서 공통으로 제공할 예정이다. 그전에 기능마다 따로 만들지 않는다.
 
@@ -156,9 +157,9 @@ Assets/StreamingAssets.meta
 |---|---|
 | `Auto Connect` | Play하면 자동으로 접속한다. 끄면 `F8`로 접속한다 |
 | `Show Debug Panel` | 왼쪽 위 상태 패널과 단축키. 꺼도 자동 접속은 된다 |
-| `Session Key` | 같은 키끼리 모인다. 비우면 같은 PC에서 같은 Scene을 연 사람끼리만 모인다 |
+| `Session Key` | **혼자 개발할 때는 비워 둔다.** 비우면 같은 PC에서 같은 Scene을 연 사람끼리만 모인다. 여러 PC가 함께할 때만 같은 키를 적는다 |
 | `Max Players` | 세션의 최대 인원(1~8). 처음 들어온 사람의 값이 쓰인다 |
-| `Slot Offset` | 내 슬롯 번호에 더하는 수. 여러 PC가 함께할 때 쓴다 |
+| `Slot Offset` | **PC마다** 정하는 수. Multiplayer Play Mode의 플레이어 번호에 자동으로 더해져 슬롯이 된다 |
 
 | 키 | 동작 |
 |---|---|
@@ -180,7 +181,7 @@ Development 빌드를 함께 띄울 때는 실행 인자로 번호를 정한다.
 1. 모든 PC가 **같은 커밋**을 받고 `Assets/Imports/`도 같게 맞춘다.
 2. **같은 Scene**을 연다. Scene이 다르면 늦게 온 쪽이 먼저 온 쪽의 Scene으로 옮겨질 수 있다.
 3. 모두 같은 `Session Key`를 넣는다. 저장소가 공개이므로 비밀번호 같은 값을 쓰지 않는다.
-4. 슬롯이 겹치지 않게 `Slot Offset`을 정한다. 예: 두 PC가 2명씩이면 첫 PC는 `0`, 둘째 PC는 `2`
+4. 슬롯 범위가 겹치지 않게 PC마다 `Slot Offset`을 정한다. 예: 두 PC가 2명씩이면 첫 PC는 `0`(1~2번 슬롯), 둘째 PC는 `2`(3~4번 슬롯). 겹쳐도 접속은 되지만 같은 자리에 생긴다
 5. **한 PC가 모두 접속한 뒤** 다음 PC가 Play한다.
 6. 시험이 끝나면 `Session Key`와 `Slot Offset` 변경을 커밋하지 않는다.
 
@@ -201,9 +202,9 @@ Development 빌드를 함께 띄울 때는 실행 인자로 번호를 정한다.
 ### 알려진 문제
 | 증상 | 확인한 것 | 대처 |
 |---|---|---|
-| 한 명이 나갈 때 다른 사람도 끊긴다 | 거의 동시에 접속하면 생기는 SDK 문제다. 4명 자동 접속 7회 중 1회 나왔다 | 끊긴 사람이 `F8`로 다시 접속한다 |
+| 한 명이 나갈 때 다른 사람도 끊긴다 | 4명 자동 접속 7회 중 1회 나왔다. **확인됨:** SDK가 나간 사람을 참가자 목록의 순번으로 찾아서, 기기마다 순서가 다르면 다른 사람이 끊긴다. **추정:** 거의 동시에 접속할 때 순서가 달라진다 | 끊긴 사람이 `F8`로 다시 접속한다 |
 | 접속 중 `Failed to start the network manager` | 가끔 나오고 원인은 아직 모른다. 4명 시험 7회에서는 나오지 않았다 | `F8`로 다시 접속한다 |
 
 자동 접속은 번호마다 2초씩 늦게 시작한다. 첫 번째 문제를 **줄이려는 개발용 임시 방법이고 해결책이 아니다.** Editor마다 Play에 들어가는 속도가 달라 간격이 더 짧아질 수 있고, PC 사이에는 적용되지 않는다. 두 문제와 빌드 종료 문제는 #51을 비롯한 후속 네트워크 Issue에서 다룬다.
 
-**아직 확인하지 않은 것:** 서로 다른 PC 간 접속, 여러 PC에서 `Slot Offset`으로 자리 나누기.
+**여러 PC 시험:** 같은 `Session Key`로 같은 세션에 접속하는 것까지 확인했다. PC 사이의 위치·회전 동기화, 퇴장과 재접속, 여러 PC의 동시 접속은 아직 확인하지 않았다.
