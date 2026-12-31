@@ -4,12 +4,8 @@ using UnityEngine;
 // 바닥에 놓인 아이템. 누가 주웠는지는 이 아이템의 소유자(판정 담당)가 정한다.
 public class ItemPickup : NetworkBehaviour
 {
-    [Tooltip("아이템 번호. 0은 빈 칸을 뜻하므로 1부터 쓴다")]
-    [Min(1)]
-    [SerializeField] private int _itemId = 1;
-    [Tooltip("주운 뒤 쓸 수 있는 횟수")]
-    [Min(1)]
-    [SerializeField] private int _useCount = 1;
+    [Tooltip("주우면 얻는 아이템. ItemCatalog에도 들어 있어야 한다")]
+    [SerializeField] private ItemData _item;
 
     private ItemSlots _requester;
     private bool _isTaken;
@@ -47,7 +43,7 @@ public class ItemPickup : NetworkBehaviour
     {
         if (_requester != null)
         {
-            _requester.AddItem(_itemId, _useCount);
+            _requester.AddItem(_item);
         }
     }
 }
