@@ -76,14 +76,14 @@ Assets/_Project/
 ├── Art/{Characters,Items,Map,UI,Effects,Fonts}    # 모델·텍스처·머티리얼
 ├── Audio/{BGM,SFX}
 ├── Data/{Player,Chain,Capture,Items}      # 조절할 수치 (사슬 길이, 아이템 세기 등)
-├── Prefabs/{Player,Chain,Capture,Items,Room,Network,Map,UI}    # 기능 단위 Prefab. Main Scene에는 Prefab만 배치한다
+├── Prefabs/{Player,Chain,Capture,Items,Room,Network,Map,UI,Development}    # 기능 단위 Prefab. Main Scene에는 Prefab만 배치한다
 ├── Scenes/
 │   ├── Main/       # Login, Lobby, Room, GameMain (담당자만 수정)
 │   ├── JungSeungWon/
 │   ├── ChoiSungWon/
 │   ├── LeeDongHwi/
 │   └── NohSeungHoon/
-├── Scripts/{Network,Player,Chain,Items,Capture,Room,UI,Account}    # 안쪽은 나누지 않는다. 스크립트 이름만 보고 역할을 알 수 있게 짓는다
+├── Scripts/{Network,Player,Chain,Items,Capture,Room,UI,Account,Development}    # 안쪽은 나누지 않는다. 스크립트 이름만 보고 역할을 알 수 있게 짓는다. `Development`는 개발·시험 전용이고 정식 게임 코드에서 쓰지 않는다
 └── Settings/
 ```
 
