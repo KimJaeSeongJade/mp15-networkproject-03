@@ -425,22 +425,6 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: 17.76
       objectReference: {fileID: 0}
-    - target: {fileID: 660104897114028009, guid: 64087a0892627314cb6aa1b1bc8d3004, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 897480836980490139, guid: 64087a0892627314cb6aa1b1bc8d3004, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1131377089501957885, guid: 64087a0892627314cb6aa1b1bc8d3004, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1653325916492553223, guid: 64087a0892627314cb6aa1b1bc8d3004, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 1900460905860500604, guid: 64087a0892627314cb6aa1b1bc8d3004, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -481,10 +465,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 3360529959266934839, guid: 64087a0892627314cb6aa1b1bc8d3004, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 4299577189756554540, guid: 64087a0892627314cb6aa1b1bc8d3004, type: 3}
       propertyPath: m_LocalPosition.x
       value: 8.64
@@ -493,21 +473,9 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: -17.78
       objectReference: {fileID: 0}
-    - target: {fileID: 4479174582740296026, guid: 64087a0892627314cb6aa1b1bc8d3004, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 4650706300841175315, guid: 64087a0892627314cb6aa1b1bc8d3004, type: 3}
       propertyPath: m_Layer
       value: 9
-      objectReference: {fileID: 0}
-    - target: {fileID: 4661764492810586734, guid: 64087a0892627314cb6aa1b1bc8d3004, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4929553833591781756, guid: 64087a0892627314cb6aa1b1bc8d3004, type: 3}
-      propertyPath: m_IsActive
-      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5155096098370717527, guid: 64087a0892627314cb6aa1b1bc8d3004, type: 3}
       propertyPath: m_Name
@@ -516,38 +484,6 @@ PrefabInstance:
     - target: {fileID: 5805791143636343604, guid: 64087a0892627314cb6aa1b1bc8d3004, type: 3}
       propertyPath: m_LocalPosition.x
       value: 9.28
-      objectReference: {fileID: 0}
-    - target: {fileID: 5838180920545260182, guid: 64087a0892627314cb6aa1b1bc8d3004, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6129220471278412431, guid: 64087a0892627314cb6aa1b1bc8d3004, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7256533428503628204, guid: 64087a0892627314cb6aa1b1bc8d3004, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7279501273579347811, guid: 64087a0892627314cb6aa1b1bc8d3004, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7372753178603624176, guid: 64087a0892627314cb6aa1b1bc8d3004, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8178421733272149896, guid: 64087a0892627314cb6aa1b1bc8d3004, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8649615183419336777, guid: 64087a0892627314cb6aa1b1bc8d3004, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8737624636104695404, guid: 64087a0892627314cb6aa1b1bc8d3004, type: 3}
-      propertyPath: m_IsActive
-      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
