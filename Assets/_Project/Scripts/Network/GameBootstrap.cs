@@ -83,13 +83,13 @@ public class GameBootstrap : MonoBehaviour
     }
 
     // 한 PC에서 띄운 사람마다 다른 계정이 되도록 프로필을 나눈다.
-    // Multiplayer Play Mode는 실행 인자 -name으로 Player1, Player2처럼 구분한다.
+    // Multiplayer Play Mode는 실행 인자 -name에 "Player 2"처럼 넘긴다. 프로필 이름에는 공백을 쓸 수 없어 뺀다.
     private static string GetDevelopmentProfile()
     {
         string[] arguments = Environment.GetCommandLineArgs();
         int nameIndex = Array.IndexOf(arguments, "-name") + 1;
         bool hasName = nameIndex > 0 && nameIndex < arguments.Length;
 
-        return DevelopmentProfilePrefix + (hasName ? arguments[nameIndex] : DefaultPlayerName);
+        return DevelopmentProfilePrefix + (hasName ? arguments[nameIndex].Replace(" ", string.Empty) : DefaultPlayerName);
     }
 }
