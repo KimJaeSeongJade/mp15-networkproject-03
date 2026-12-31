@@ -31,6 +31,8 @@
 | 로그인 | Firebase Authentication 이메일 로그인. Firebase Unity SDK `14.3.0`(Auth, Database)을 각자 가져온다 (`docs/team-workflow.md` 3장) | 확정 (시험 필요) |
 | 기록 저장 | Unity Cloud Save `3.4.2` | 확정 (시험 필요) |
 | 멀티 테스트 | Multiplayer Play Mode `2.0.2` (한 PC에서 최대 4명), Multiplayer Tools `2.2.13` (네트워크 상태 확인) | 확정 |
+| 비동기 처리 | UniTask `2.5.12` (Git URL 패키지, 버전 고정) | 확정 |
+| Editor 자동화 | Unity CLI와 Unity 패키지 `com.unity.pipeline` `1.1.0` (버전 고정, 아래 참고) | 확정 |
 | 카메라 | Cinemachine `3.1.8` | 확정 |
 | 맵 시안 | ProBuilder `6.1.4` | 확정 |
 | UI 글자 | TextMeshPro. 기본 파일은 `Assets/TextMesh Pro/`에 있다. 다시 가져오거나 옮기지 않는다. 글꼴은 `Assets/_Project/Art/Fonts/`의 `UI_Body SDF`(본문, 기본값)와 `UI_Title SDF`(제목)를 쓴다. 자주 쓰는 한글 2,350자만 들어 있어 드문 글자는 보이지 않는다. 제목 글꼴에는 `·`, `…` 같은 기호가 없다 | 확정 |
@@ -42,6 +44,9 @@
 - Firebase 로그인과 Unity 서비스(세션, Cloud Save)의 계정은 Unity Authentication의 OpenID Connect로 연결한다. 같은 시험에서 확인한다.
 - 호스트 이어받기가 안 되면 "호스트가 나가면 경기를 끝내고 로비로 이동"을 대안으로 삼는다.
 - Firebase 앱 설정 파일은 원본 `Assets/google-services.json`만 저장소에 올려 함께 쓴다. `google-services-desktop.json`은 Unity가 원본에서 다시 만들므로 올리지 않는다. **서비스 계정 키는 절대 올리지 않는다.** SDK는 커밋하지 않고 네 명이 같은 버전을 각자 가져온다 (`docs/team-workflow.md` 3장).
+- Unity CLI(`unity` 명령)는 PC에 설치하는 실행 도구이고, `com.unity.pipeline`은 그 명령을 받는 프로젝트 패키지다. 버전은 서로 별개다.
+  - 패키지는 `1.1.0`을 유지한다. `1.2.0`은 Unity `6000.3.9f1`에서 컴파일 오류가 난다.
+  - CLI를 설치하지 않아도 프로젝트를 열고 개발할 수 있다. 게임 코드와 Prefab은 이 패키지를 쓰지 않는다.
 - 패키지 설치는 확정 항목이어도 사용자 승인을 받는다. 위 표의 네트워크 패키지와 Unity Cloud 연결은 이미 들어 있다 (`docs/team-workflow.md` 3장). Firebase는 저장소에 넣지 않는다.
 
 ## 문서
