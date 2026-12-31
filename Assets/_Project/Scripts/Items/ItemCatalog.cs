@@ -36,4 +36,39 @@ public class ItemCatalog : ScriptableObject
         item = null;
         return false;
     }
+
+    // 나올 확률의 비중에 따라 하나를 뽑는다. 뽑을 수 있는 아이템이 없으면 false다.
+    public bool TryPickRandomItem(out ItemData item)
+    {
+        item = null;
+        float totalWeight = 0f;
+
+        foreach (ItemData candidate in _items)
+        {
+            if (candidate != null)
+            {
+                totalWeight += candidate.SpawnWeight;
+            }
+        }
+
+        float roll = Random.Range(0f, totalWeight);
+
+        foreach (ItemData candidate in _items)
+        {
+            if (candidate == null || candidate.SpawnWeight <= 0f)
+            {
+                continue;
+            }
+
+            item = candidate;
+            roll -= candidate.SpawnWeight;
+
+            if (roll < 0f)
+            {
+                break;
+            }
+        }
+
+        return item != null;
+    }
 }

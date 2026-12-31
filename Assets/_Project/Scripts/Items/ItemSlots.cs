@@ -87,8 +87,13 @@ public class ItemSlots : NetworkBehaviour
     }
 
     // 판정 담당이 줍기를 인정하면 ItemPickup이 소유자의 기기에서 부른다.
-    public void AddItem(ItemData data)
+    public void AddItem(int itemId)
     {
+        if (!_catalog.TryGetItem(itemId, out ItemData data))
+        {
+            return;
+        }
+
         ItemSlot item = new ItemSlot { ItemId = data.Id, RemainingUses = data.UseCount };
 
         if (_firstSlot.Value.IsEmpty)
