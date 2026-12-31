@@ -102,6 +102,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 128
   _groundCheckDistance: 0.1
+  _maxSlopeAngle: 45
 --- !u!33 &3069751134849119887
 MeshFilter:
   m_ObjectHideFlags: 0

@@ -14,15 +14,26 @@ public class PlayerMovement : NetworkBehaviour
     [SerializeField] private float _jumpSpeed = 8f;
     [SerializeField] private LayerMask _groundLayer;
     [SerializeField] private float _groundCheckDistance = 0.1f;
+    [Header("걷고 서 있을 수 있는 최대 경사각(도). 더 가파르면 미끄러지고 이동과 점프를 할 수 없다")]
+    [Range(0f, 89f)]
+    [SerializeField] private float _maxSlopeAngle = 45f;
 
     // 옆벽을 바닥으로 보지 않도록 캡슐보다 조금 작은 구로 검사한다.
     private const float GroundCheckRadiusRatio = 0.9f;
+
+    // 닿은 지점의 실제 면을 다시 찾을 때 쓰는 거리(m)
+    private const float SurfaceCheckInset = 0.01f;
+    private const float SurfaceCheckHeight = 0.1f;
+
+    // 바닥에서 멀어지는 속도(m/s)가 이 값 이하면 점프 상승이 끝난 것으로 본다.
+    private const float JumpEndSpeed = 0.1f;
 
     private Rigidbody _rigidbody;
     private CapsuleCollider _capsuleCollider;
     private Transform _cameraTransform;
     private Vector2 _moveInput;
     private bool _isJumpRequested;
+    private bool _isJumping;
 
     private void Awake()
     {
@@ -48,6 +59,7 @@ public class PlayerMovement : NetworkBehaviour
         UnbindInputActions();
         _moveInput = Vector2.zero;
         _isJumpRequested = false;
+        _isJumping = false;
     }
 
     private void FixedUpdate()
@@ -58,8 +70,20 @@ public class PlayerMovement : NetworkBehaviour
             return;
         }
 
-        MovePlayer();
-        JumpPlayer();
+        bool isGrounded = TryGetGroundNormal(out Vector3 groundNormal);
+        UpdateJumpState(isGrounded, groundNormal);
+
+        // 점프 직후에는 바닥 검사 여유 거리 때문에 아직 땅으로 나온다. 이때 이동 처리를 하면 점프 속도가 지워진다.
+        bool canControl = isGrounded && !_isJumping;
+
+        // 공중에서는 땅을 떠날 때의 수평 속도를 관성으로 유지한다.
+        if (canControl)
+        {
+            MovePlayer(groundNormal);
+            CancelSlopeGravity(groundNormal);
+        }
+
+        JumpPlayer(canControl);
     }
 
     // 액션은 모든 플레이어가 공유하는 에셋이다. 다른 캐릭터가 사라질 때 내 입력까지 꺼지지 않도록 OnNetworkDespawn에서 Disable하지 않는다.
@@ -93,33 +117,51 @@ public class PlayerMovement : NetworkBehaviour
         _isJumpRequested = true;
     }
 
-    private void MovePlayer()
+    private void MovePlayer(Vector3 groundNormal)
     {
-        // 공중에서는 땅을 떠날 때의 수평 속도를 관성으로 유지한다.
-        if (!IsGrounded())
-        {
-            return;
-        }
-
         Vector3 moveDirection = GetMoveDirection();
-        Vector3 currentVelocity = _rigidbody.linearVelocity;
-        Vector3 velocity = Vector3.zero;
 
-        // 키를 누른 시간으로 점프 거리를 조절하도록 서서히 가속한다. 키를 떼면 바로 멈춘다.
         if (moveDirection != Vector3.zero)
         {
             RotatePlayer(moveDirection);
-
-            Vector3 horizontalVelocity = new Vector3(currentVelocity.x, 0f, currentVelocity.z);
-            float maxSpeedChange = _moveSpeed / _accelerationTime * Time.fixedDeltaTime;
-            velocity = Vector3.MoveTowards(horizontalVelocity,
-                moveDirection * _moveSpeed,
-                maxSpeedChange);
         }
 
-        // 낙하와 점프 속도는 물리가 정한 값을 유지한다.
-        velocity.y = currentVelocity.y;
-        _rigidbody.linearVelocity = velocity;
+        Vector3 currentVelocity = _rigidbody.linearVelocity;
+        Vector3 slopeVelocity = GetSlopeVelocity(currentVelocity, moveDirection, groundNormal);
+        Vector3 landingVelocity = GetLandingVelocity(currentVelocity, groundNormal);
+        _rigidbody.linearVelocity = slopeVelocity + landingVelocity;
+    }
+
+    // 키를 누른 시간으로 점프 거리를 조절하도록 서서히 가속한다. 키를 떼면 바로 멈춘다.
+    private Vector3 GetSlopeVelocity(Vector3 currentVelocity, Vector3 moveDirection, Vector3 groundNormal)
+    {
+        if (moveDirection == Vector3.zero)
+        {
+            return Vector3.zero;
+        }
+
+        Vector3 currentSlopeVelocity = Vector3.ProjectOnPlane(currentVelocity, groundNormal);
+        Vector3 slopeDirection = Vector3.ProjectOnPlane(moveDirection, groundNormal).normalized;
+        float targetSpeed = moveDirection.magnitude * _moveSpeed;
+        float maxSpeedChange = _moveSpeed / _accelerationTime * Time.fixedDeltaTime;
+
+        return Vector3.MoveTowards(currentSlopeVelocity,
+            slopeDirection * targetSpeed,
+            maxSpeedChange);
+    }
+
+    // 바닥으로 내려가는 속도만 남긴다. 바닥에서 멀어지는 속도가 남으면 경사 끝에서 튀어 오른다.
+    private Vector3 GetLandingVelocity(Vector3 currentVelocity, Vector3 groundNormal)
+    {
+        float normalSpeed = Vector3.Dot(currentVelocity, groundNormal);
+        return groundNormal * Mathf.Min(normalSpeed, 0f);
+    }
+
+    // 마찰이 0이라 경사에서 미끄러진다. 중력 중 경사를 따라 내려가는 힘만 없애고 바닥을 누르는 힘은 남긴다.
+    private void CancelSlopeGravity(Vector3 groundNormal)
+    {
+        Vector3 slopeGravity = Vector3.ProjectOnPlane(Physics.gravity, groundNormal);
+        _rigidbody.AddForce(-slopeGravity, ForceMode.Acceleration);
     }
 
     // 입력 콜백은 키가 바뀔 때만 온다. 키를 누른 채 시점을 돌려도 따라가도록 물리 프레임마다 계산한다.
@@ -137,7 +179,18 @@ public class PlayerMovement : NetworkBehaviour
             _turnSpeed * Time.fixedDeltaTime));
     }
 
-    private void JumpPlayer()
+    // 상승 중에 발판 모서리를 스쳐도 점프가 끊기지 않도록, 바닥에서 멀어지지 않을 때만 점프를 끝낸다.
+    private void UpdateJumpState(bool isGrounded, Vector3 groundNormal)
+    {
+        if (!_isJumping || !isGrounded)
+        {
+            return;
+        }
+
+        _isJumping = Vector3.Dot(_rigidbody.linearVelocity, groundNormal) > JumpEndSpeed;
+    }
+
+    private void JumpPlayer(bool canJump)
     {
         if (!_isJumpRequested)
         {
@@ -147,7 +200,7 @@ public class PlayerMovement : NetworkBehaviour
         // 공중에서 누른 입력은 버린다. 남겨 두면 착지하는 순간 저절로 점프한다.
         _isJumpRequested = false;
 
-        if (!IsGrounded())
+        if (!canJump)
         {
             return;
         }
@@ -155,16 +208,51 @@ public class PlayerMovement : NetworkBehaviour
         Vector3 velocity = _rigidbody.linearVelocity;
         velocity.y = _jumpSpeed;
         _rigidbody.linearVelocity = velocity;
+        _isJumping = true;
     }
 
-    private bool IsGrounded()
+    // 설 수 있는 바닥이면 true와 바닥의 기울기(법선)를 돌려준다.
+    private bool TryGetGroundNormal(out Vector3 groundNormal)
+    {
+        groundNormal = Vector3.up;
+
+        if (!TryGetGroundHit(out RaycastHit groundHit))
+        {
+            return false;
+        }
+
+        groundNormal = GetSurfaceNormal(groundHit);
+        return Vector3.Angle(groundNormal, Vector3.up) <= _maxSlopeAngle;
+    }
+
+    private bool TryGetGroundHit(out RaycastHit groundHit)
     {
         Bounds bounds = _capsuleCollider.bounds;
         float radius = bounds.extents.x * GroundCheckRadiusRatio;
-        Vector3 checkPosition = new Vector3(bounds.center.x,
-            bounds.min.y + radius - _groundCheckDistance,
-            bounds.center.z);
+        float distance = bounds.extents.y - radius + _groundCheckDistance;
 
-        return Physics.CheckSphere(checkPosition, radius, _groundLayer, QueryTriggerInteraction.Ignore);
+        return Physics.SphereCast(bounds.center,
+            radius,
+            Vector3.down,
+            out groundHit,
+            distance,
+            _groundLayer,
+            QueryTriggerInteraction.Ignore);
+    }
+
+    // 발판 모서리에서는 SphereCast 법선이 실제 면보다 기울어져 나온다. 닿은 지점의 조금 바깥쪽 면을 다시 검사한다.
+    private Vector3 GetSurfaceNormal(RaycastHit groundHit)
+    {
+        Vector3 centerToHit = groundHit.point - _capsuleCollider.bounds.center;
+        Vector3 outward = Vector3.ProjectOnPlane(centerToHit, Vector3.up).normalized;
+        Vector3 origin = groundHit.point + outward * SurfaceCheckInset + Vector3.up * SurfaceCheckHeight;
+        Ray surfaceRay = new Ray(origin, Vector3.down);
+
+        if (groundHit.collider.Raycast(surfaceRay, out RaycastHit surfaceHit, SurfaceCheckHeight * 2f))
+        {
+            return surfaceHit.normal;
+        }
+
+        return groundHit.normal;
     }
 }
