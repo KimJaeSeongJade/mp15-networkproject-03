@@ -7,7 +7,7 @@ using UnityEngine.InputSystem;
 // Editor는 Esc를 누르면 커서를 항상 풀어 준다. Editor에서 숨기는 동작은 F2로 확인한다.
 public class RoomUITester : MonoBehaviour
 {
-    private const int StateCount = 9;
+    private const int StateCount = 10;
 
     private static readonly string[] PlayerNames = { "승원", "성원", "동휘", "승훈", "민트", "버섯", "두부", "라떼" };
     private static readonly string[] CharacterNames = { "캐릭터 1", "캐릭터 2", "캐릭터 3" };
@@ -79,7 +79,7 @@ public class RoomUITester : MonoBehaviour
         }
     }
 
-    public void ShowState(int stateIndex)
+    private void ShowState(int stateIndex)
     {
         _stateIndex = stateIndex;
         _roomUI.SetPinnedNotice(null);
@@ -112,9 +112,15 @@ public class RoomUITester : MonoBehaviour
             case 7:
                 Show("호스트, READY 부족", true, 8, 7, StartBlockReason.NotEveryoneReady);
                 break;
-            default:
+            case 8:
                 Show("일반, 우리 팀만 있음, 태그를 넣은 닉네임", false, 2, 2, StartBlockReason.NotEnoughTeams);
-                _roomUI.SetPlayer(0, 0, "<size=300%>철수", RoomPlayerState.Ready, true);
+                _roomUI.SetPlayer(0, 0, "<b>철\\n수", RoomPlayerState.Ready, true);
+                break;
+            default:
+                Show("일반, 호스트가 민트로 바뀜, 긴 닉네임", false, 8, 8, StartBlockReason.None);
+                _roomUI.SetPlayer(0, 0, "가나다라마바사아", RoomPlayerState.Ready, false);
+                _roomUI.SetPlayer(0, 1, "아사바마라다나가", RoomPlayerState.Ready, false);
+                _roomUI.SetPlayer(2, 0, "민트", RoomPlayerState.Ready, true);
                 break;
         }
     }
@@ -143,9 +149,9 @@ public class RoomUITester : MonoBehaviour
         _roomUI.SetRoomInfo("승원 님의 방", "AB12CD");
         _roomUI.SetMyTeam(myIndex / RoomUI.PlayersPerTeam);
         _roomUI.SetReadyCount(readyCount, playerCount);
+        _roomUI.SetStartBlockReason(reason);
         _roomUI.SetIsHost(isHost);
         _roomUI.SetMyReady(_isMyReady);
-        _roomUI.SetStartBlockReason(reason);
         Debug.Log($"[RoomUITester] {stateName}");
     }
 

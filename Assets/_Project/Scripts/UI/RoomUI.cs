@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
@@ -69,6 +68,7 @@ public class RoomUI : MonoBehaviour
     private int _readyCount;
     private int _playerCount;
     private StartBlockReason _startBlockReason;
+    private bool _hasStartBlockReason;
     private Coroutine _copiedTextRoutine;
     private string _pinnedNotice;
     private bool _isShowingTemporaryNotice;
@@ -82,9 +82,8 @@ public class RoomUI : MonoBehaviour
 
     private void Awake()
     {
-        // 닉네임이 들어가는 글자는 태그를 넣어도 그대로 보이게 한다.
-        _roomNameText.richText = false;
-        _noticeText.richText = false;
+        ShowAsTyped(_roomNameText);
+        ShowAsTyped(_noticeText);
 
         _copyButton.onClick.AddListener(OnCopyClicked);
         _leaveButton.onClick.AddListener(OnLeaveClicked);
@@ -97,7 +96,7 @@ public class RoomUI : MonoBehaviour
     private void OnEnable()
     {
         SetHidden(false);
-        ShowPinnedNotice();
+        RestoreNotice();
         _toggleHideAction.performed += OnToggleHide;
         _toggleHideAction.Enable();
     }
@@ -110,6 +109,9 @@ public class RoomUI : MonoBehaviour
         // 꺼지면 코루틴이 멈추므로 문구를 바로 되돌린다.
         _copiedTextRoutine = null;
         _copyButtonText.text = CopyText;
+
+        // 보여 주던 알림은 지운다. 꺼져 있는 동안 받은 알림만 다시 켜질 때 보여 준다.
+        _isShowingTemporaryNotice = false;
     }
 
     private void Update()
@@ -145,6 +147,13 @@ public class RoomUI : MonoBehaviour
         }
     }
 
+    // 닉네임이 들어가는 글자에 쓴다. <size> 태그나 \n을 넣어도 글자 그대로 보이게 한다.
+    public static void ShowAsTyped(TMP_Text text)
+    {
+        text.richText = false;
+        text.parseCtrlCharacters = false;
+    }
+
     // 호스트도 레디 인원에 포함한 값을 넣는다.
     public void SetReadyCount(int readyCount, int playerCount)
     {
@@ -155,7 +164,7 @@ public class RoomUI : MonoBehaviour
         RefreshHideHint();
     }
 
-    // 호스트가 바뀌면 다시 부른다.
+    // 내가 호스트인지 넣는다. 팀 목록의 호스트 표시는 SetPlayer로 바꾼다.
     public void SetIsHost(bool isHost)
     {
         _isHost = isHost;
@@ -174,6 +183,7 @@ public class RoomUI : MonoBehaviour
     public void SetStartBlockReason(StartBlockReason reason)
     {
         _startBlockReason = reason;
+        _hasStartBlockReason = true;
         bool canStart = reason == StartBlockReason.None;
         _startButton.interactable = canStart;
         _startButtonText.color = canStart ? _startTextColor : _blockedStartTextColor;
@@ -210,11 +220,6 @@ public class RoomUI : MonoBehaviour
     {
         // interactable을 끄면 평소에도 버튼이 꺼진 색으로 보이므로 클릭만 막는다.
         _canvasGroup.blocksRaycasts = isVisible;
-
-        if (!isVisible)
-        {
-            ClearSelection();
-        }
     }
 
     private void OnToggleHide(InputAction.CallbackContext context)
@@ -233,6 +238,17 @@ public class RoomUI : MonoBehaviour
     private void RefreshHideHint()
     {
         _hideHintText.text = _content.activeSelf ? HideText : $"{_readyCountText.text}\n{ShowText}";
+    }
+
+    private void RestoreNotice()
+    {
+        if (_isShowingTemporaryNotice)
+        {
+            _noticeEndTime = Time.unscaledTime + _noticeSeconds;
+            return;
+        }
+
+        ShowPinnedNotice();
     }
 
     private void ShowPinnedNotice()
@@ -255,8 +271,8 @@ public class RoomUI : MonoBehaviour
     // 시작할 수 없는 이유는 호스트와 일반 플레이어에게 똑같이 보여 준다.
     private string GetGuide()
     {
-        // 아직 룸 정보를 받지 못했다.
-        if (_playerCount == 0)
+        // 룸 정보를 아직 다 받지 못했다.
+        if (_playerCount == 0 || !_hasStartBlockReason)
         {
             return string.Empty;
         }
@@ -272,18 +288,25 @@ public class RoomUI : MonoBehaviour
             case StartBlockReason.NotEveryoneReady:
                 return GetNotReadyGuide();
             default:
-                return _isHost ? "모두 준비했습니다." : "모두 준비했습니다. 호스트의 시작을 기다립니다.";
+                return _isHost ? "모두 준비했습니다." : "모두 준비했습니다.\n호스트의 시작을 기다립니다.";
         }
     }
 
     private string GetNotReadyGuide()
     {
-        return $"준비하지 않은 플레이어가 {_playerCount - _readyCount}명 있습니다.";
+        int notReadyCount = _playerCount - _readyCount;
+
+        // 인원과 이유가 따로 도착해 잠깐 어긋난 상태다.
+        if (notReadyCount <= 0)
+        {
+            return string.Empty;
+        }
+
+        return $"준비하지 않은 플레이어가 {notReadyCount}명 있습니다.";
     }
 
     private void OnCopyClicked()
     {
-        ClearSelection();
         GUIUtility.systemCopyBuffer = _joinCodeText.text;
 
         if (_copiedTextRoutine != null)
@@ -304,40 +327,26 @@ public class RoomUI : MonoBehaviour
 
     private void OnLeaveClicked()
     {
-        ClearSelection();
         LeaveClicked?.Invoke();
     }
 
     private void OnReadyClicked()
     {
-        ClearSelection();
         ReadyClicked?.Invoke();
     }
 
     private void OnStartClicked()
     {
-        ClearSelection();
         StartClicked?.Invoke();
     }
 
     private void OnPreviousCharacterClicked()
     {
-        ClearSelection();
         CharacterStepClicked?.Invoke(-1);
     }
 
     private void OnNextCharacterClicked()
     {
-        ClearSelection();
         CharacterStepClicked?.Invoke(1);
-    }
-
-    // 누른 버튼이 선택된 채로 남으면 점프 키(Space)로 다시 눌린다.
-    private void ClearSelection()
-    {
-        if (EventSystem.current != null)
-        {
-            EventSystem.current.SetSelectedGameObject(null);
-        }
     }
 }
