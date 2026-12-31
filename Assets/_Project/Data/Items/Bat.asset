@@ -15,6 +15,7 @@ MonoBehaviour:
   _id: 1
   _displayName: "\uBC29\uB9DD\uC774"
   _icon: {fileID: 0}
+  _pickupPrefab: {fileID: 6235469256112266051, guid: db483e3b5c37f464484be746d468d30b, type: 3}
   _spawnWeight: 1
   _useType: 0
   _trigger: 0
