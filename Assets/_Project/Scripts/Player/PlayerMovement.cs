@@ -1,7 +1,8 @@
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class PlayerMovement : MonoBehaviour
+public class PlayerMovement : NetworkBehaviour
 {
     [SerializeField] private InputActionReference _moveAction;
     [SerializeField] private InputActionReference _jumpInput;
@@ -30,13 +31,19 @@ public class PlayerMovement : MonoBehaviour
         _cameraTransform = Camera.main.transform;
     }
 
-    private void OnEnable()
+    // 같은 Prefab이 모든 창에 생기므로, 내 캐릭터에만 입력을 연결한다.
+    public override void OnNetworkSpawn()
     {
+        if (!IsOwner)
+        {
+            return;
+        }
+
         BindInputEnable();
         BindInputActions();
     }
 
-    private void OnDisable()
+    public override void OnNetworkDespawn()
     {
         UnbindInputActions();
         _moveInput = Vector2.zero;
@@ -45,11 +52,17 @@ public class PlayerMovement : MonoBehaviour
 
     private void FixedUpdate()
     {
+        // 남의 캐릭터는 NetworkTransform이 받은 위치로 움직인다.
+        if (!IsOwner)
+        {
+            return;
+        }
+
         MovePlayer();
         JumpPlayer();
     }
 
-    // 액션은 모든 플레이어가 공유하는 에셋이다. 다른 캐릭터가 꺼질 때 내 입력까지 꺼지지 않도록 OnDisable에서 Disable하지 않는다.
+    // 액션은 모든 플레이어가 공유하는 에셋이다. 다른 캐릭터가 사라질 때 내 입력까지 꺼지지 않도록 OnNetworkDespawn에서 Disable하지 않는다.
     private void BindInputEnable()
     {
         _moveAction.action.Enable();
