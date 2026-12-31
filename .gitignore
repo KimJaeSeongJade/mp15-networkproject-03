@@ -181,3 +181,6 @@ CLAUDE.local.md
 
 /[Aa]ssets/Imports/
 /[Aa]ssets/Imports.meta
+
+# JetBrains Rider
+.idea/
