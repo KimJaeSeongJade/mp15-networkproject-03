@@ -14,6 +14,7 @@ public class ItemSlots : NetworkBehaviour
     private const int FirstSlotNumber = 1;
     private const int SecondSlotNumber = 2;
 
+    [SerializeField] private ItemCatalog _catalog;
     [SerializeField] private InputActionReference _firstSlotAction;
     [SerializeField] private InputActionReference _secondSlotAction;
     [SerializeField] private InputActionReference _useAction;
@@ -86,9 +87,14 @@ public class ItemSlots : NetworkBehaviour
     }
 
     // 판정 담당이 줍기를 인정하면 ItemPickup이 소유자의 기기에서 부른다.
-    public void AddItem(int itemId, int useCount)
+    public void AddItem(int itemId)
     {
-        ItemSlot item = new ItemSlot { ItemId = itemId, RemainingUses = useCount };
+        if (!_catalog.TryGetItem(itemId, out ItemData data))
+        {
+            return;
+        }
+
+        ItemSlot item = new ItemSlot { ItemId = data.Id, RemainingUses = data.UseCount };
 
         if (_firstSlot.Value.IsEmpty)
         {
@@ -149,8 +155,8 @@ public class ItemSlots : NetworkBehaviour
         NetworkVariable<ItemSlot> slot = GetSlot(_selectedSlotNumber);
         ItemSlot item = slot.Value;
 
-        // 재사용 시간이라 휘두르지 못했으면 횟수를 줄이지 않는다. 헛스윙은 쓴 것으로 본다.
-        if (item.ItemId == Bat.ItemId && !_bat.TrySwing())
+        // 재사용 시간이라 쓰지 못했으면 횟수를 줄이지 않는다. 헛스윙은 쓴 것으로 본다.
+        if (!_catalog.TryGetItem(item.ItemId, out ItemData data) || data.Trigger != ItemTrigger.Attack || !TryUse(data))
         {
             return;
         }
@@ -168,6 +174,18 @@ public class ItemSlots : NetworkBehaviour
 
         slot.Value = default;
         _selectedSlotNumber = NoSlot;
+    }
+
+    private bool TryUse(ItemData data)
+    {
+        switch (data.UseType)
+        {
+            case ItemUseType.Swing:
+                return _bat.TrySwing(data);
+            default:
+                Debug.LogWarning($"[ItemSlots] 아직 만들지 않은 사용 방식입니다: {data.UseType}");
+                return false;
+        }
     }
 
     private NetworkVariable<ItemSlot> GetSlot(int slotNumber)
