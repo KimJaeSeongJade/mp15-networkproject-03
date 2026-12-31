@@ -12,7 +12,7 @@ main      ← 항상 실행되는 버전
 
 | 브랜치 | 언제 | 합치는 방법 |
 |---|---|---|
-| `feature/번호-이름` | 기능 하나 = Issue 하나 | PR → `develop`, 1명 승인, **Squash and merge** |
+| `feature/번호-이름` | 기능 하나 = Issue 하나 | PR → `develop`, 1명 승인, **Create a merge commit** |
 | `fix/번호-이름` | 버그 수정 | 위와 같다 |
 | `chore/이름`, `docs/이름` | 설정·문서 정리, Main Scene 배치 (Issue 없어도 된다) | `feature`와 같다 |
 | `develop` → `main` | 끝까지 플레이되는 것을 함께 확인했을 때 | PR, **Create a merge commit** |
@@ -53,23 +53,66 @@ Assets/_Project/Scenes/
 
 네트워크 패키지와 Unity Cloud 프로젝트 연결은 이미 들어 있다. 프로젝트를 열면 자동으로 받아지므로 **따로 설치하거나 버전을 올리지 않고, 다른 Cloud 프로젝트에 연결하지 않는다.** 바꾸면 충돌하고 서로 접속할 수 없다. 입력 키도 필요한 것을 모아 한 번에 추가한다 (레디용 `R` 키가 아직 없다).
 
-**Firebase SDK는 저장소에 올리지 않고 각자 가져온다.** 네 명 모두 같은 버전의 `.unitypackage`를 쓴다 (버전은 `.claude/project-config.md` "기술 스택"). SDK 폴더는 `.gitignore`에 있다. 패키지 관리자(`.tgz`)로 설치하면 `Packages/manifest.json`이 바뀌므로 쓰지 않는다. Firebase를 쓰는 코드가 합쳐진 뒤에는 SDK가 없는 PC에서 컴파일 오류가 나므로, 그 PR을 합치기 전에 팀 채팅에 알린다.
+**Firebase SDK는 저장소에 올리지 않고 각자 가져온다.** 네 명 모두 같은 버전의 `.unitypackage`를 쓴다. 설치 방법은 아래 "Firebase SDK 설치"에 있다. 패키지 관리자(`.tgz`)로 설치하면 `Packages/manifest.json`이 바뀌므로 쓰지 않는다. Firebase를 쓰는 코드가 합쳐진 뒤에는 SDK가 없는 PC에서 컴파일 오류가 나므로, 그 PR을 합치기 전에 팀 채팅에 알린다.
 
 Network Prefabs 목록은 새 네트워크 Prefab과 **같은 PR**에 넣는다. 충돌하면 양쪽 항목을 모두 남긴다.
 
 **이 저장소는 누구나 볼 수 있다.** 한 번 Push한 것은 지워도 기록에 남는다. 재배포가 허용되지 않은 유료·스토어 에셋과 비밀번호·키를 올리지 않는다. 키를 올렸다면 그 키를 바로 폐기한다.
 
+### Firebase SDK 설치
+**최성원이 Windows 빌드 시험이 끝났다고 알린 뒤에 가져온다.** 시험에 실패하면 SDK 대신 다른 방식을 쓸 수 있다.
+
+| 항목 | 값 |
+|---|---|
+| Firebase Unity SDK | `14.3.0` (App·Auth·Database 모두 같은 버전) |
+| External Dependency Manager | `1.2.190` (SDK에 들어 있어 따로 받지 않는다) |
+| 다운로드 | [firebase_unity_sdk_14.3.0.zip](https://dl.google.com/firebase/sdk/unity/firebase_unity_sdk_14.3.0.zip) |
+| 공식 안내 | [Unity 프로젝트에 Firebase 추가](https://firebase.google.com/docs/unity/setup) |
+
+1. 최신 `develop`을 받는다. `Assets/google-services.json`은 저장소에 있으므로 콘솔에서 따로 받지 않는다.
+2. 위 링크에서 zip을 받아 **저장소 밖**에 푼다. 다른 버전을 쓰지 않는다.
+3. Unity에서 **Assets → Import Package → Custom Package**로 `FirebaseAuth.unitypackage`를 고르고, 모두 선택된 상태로 **Import**를 누른다.
+4. 같은 방법으로 `FirebaseDatabase.unitypackage`를 가져온다. Firebase App은 두 패키지에 들어 있다.
+
+**확인**
+- Console에 빨간 오류가 없다.
+- `Assets/Firebase/Editor/`에 `FirebaseAuth_version-14.3.0_manifest.txt`와 `FirebaseDatabase_version-14.3.0_manifest.txt`가 있다.
+- `Assets/StreamingAssets/google-services-desktop.json`이 자동으로 생긴다. 없으면 `Assets/google-services.json`을 우클릭해 **Reimport**한다.
+- `git status`에 새로 생긴 변경이 없다. 보이면 커밋하지 말고 최성원에게 알린다.
+
+**Git에 올리지 않는 것**
+- SDK와 External Dependency Manager: 약 240MB이고 GitHub 파일 제한(100MB)에 가까운 파일도 있다. 같은 버전을 받으면 내용이 같다.
+- `google-services-desktop.json`, `FirebaseApp.androidlib`: Unity가 `google-services.json`에서 다시 만든다. 올리면 PC마다 불필요한 변경이 생긴다.
+- SDK 때문에 생긴 상위 폴더의 `.meta` 다섯 개: GUID가 PC마다 다르게 만들어진다.
+
+```text
+Assets/Editor Default Resources.meta
+Assets/Plugins.meta
+Assets/Plugins/iOS.meta
+Assets/Plugins/tvOS.meta
+Assets/StreamingAssets.meta
+```
+
+위 항목은 모두 `.gitignore`에 있어 각자 설정할 것이 없다.
+
+**`Plugins`나 `StreamingAssets` 같은 폴더에 우리 에셋을 처음 넣을 때**는 `.gitignore`의 "Firebase SDK local parent folder metadata"에서 그 폴더와 상위 폴더의 줄을 지우고, 에셋과 폴더 `.meta`를 같은 PR에 올린다. 예를 들어 `Assets/Plugins/iOS/`에 넣으면 `Plugins.meta`와 `Plugins/iOS.meta` 두 줄을 지운다. 그대로 두면 폴더 `.meta`가 빠진 채 올라간다. 다른 팀원이 Pull하면 자기 PC에 있던 `.meta`가 팀 것으로 바뀐다.
+
 ## 4. 하루 흐름
 일정은 GitHub Issue로 올리고 프로젝트 보드에서 관리한다. 문서에는 날짜를 적지 않는다.
 
 1. Unity를 닫거나 저장하고 `develop`을 최신으로 받는다.
-2. Claude Code에서 `/start-issue 12`로 시작한다.
+2. Claude Code에서 `/start-issue 12`로 시작한다. 계획을 승인하면 Issue가 `In progress`로 바뀌고, Issue에 연결된 브랜치가 만들어진다.
 3. 계획을 읽고 승인한다. (첫 번째 확인)
 4. 내 Test Scene에서 직접 실행해 본다. 네트워크 기능은 두 명 이상을 띄운다. 한 PC에서는 Multiplayer Play Mode로 띄울 수 있다.
 5. 결과가 맞으면 `/create-pr 12`로 올린다. (두 번째 확인) 웹이나 GitHub Desktop에서 PR을 직접 만들 때는 대상(base)을 **`develop`으로 바꾼다.** 기본값은 `main`이다.
-6. 다른 팀원이 보고 승인한 뒤 Squash and merge한다. 네트워크 동작이 바뀌는 PR은 최성원이 본다. 자기 PR은 자기가 승인할 수 없다.
+   - 제목은 `Merge: #83 이메일 로그인 구현`처럼 **Issue 번호**와 한국어 요약으로 쓴다. PR 번호가 아니다. Issue가 없는 `chore`, `docs` PR은 `Merge: 규칙 정리`처럼 번호만 뺀다.
+   - 본문에는 완료조건을 모두 충족했으면 `Closes #83`, 아직 남았으면 `Refs #83`을 적는다.
+   - `/create-pr`은 PR을 Issue에 연결하고 `In review`로 바꾼다. 직접 올렸다면 Issue 화면 오른쪽 **Development**에서 PR을 고르고 Status를 바꾼다. `Closes`만 적어서는 연결되지 않는다.
+6. 다른 팀원이 보고 승인한 뒤 **Create a merge commit**으로 병합한다. 병합 창의 제목이 `Merge pull request #...`이면 PR 제목(`Merge: #83 이메일 로그인 구현`)으로 고친다. 네트워크 동작이 바뀌는 PR은 최성원이 본다. 자기 PR은 자기가 승인할 수 없다.
    - 고쳐 달라는 의견을 받으면 같은 브랜치에서 고치고 `/create-pr 12`를 다시 실행한다. 새 PR을 만들지 않는다.
-7. 병합한 뒤 Issue를 닫는다. 기본 브랜치가 `main`이라 자동으로 닫히지 않는다. GitHub에서 **Close issue**를 누르거나 Claude에게 "Issue 12번 병합했어"라고 말한다.
+7. 병합한 뒤 Claude에게 "Issue 12번 병합했어"라고 말한다. 병합을 확인하고 완료조건 체크, 결과 댓글, Issue 종료(`Done`)까지 한 번에 처리한다. 확인하지 못한 완료조건이 있으면 닫지 않고 남은 일을 적는다.
+   - 기본 브랜치가 `main`이라 `develop` 병합으로는 Issue가 자동으로 닫히지 않는다. 직접 할 때는 완료조건을 체크하고 **Close issue**를 누른다.
+   - 진행 상태는 Issue의 Status에서 바꾼다. 프로젝트 보드는 따라온다.
 8. 병합되면 `git switch develop`, `git pull`을 하고 다음 작업은 새 브랜치에서 시작한다.
    - GitHub Desktop: **Current Branch**에서 `develop`을 고르고 **Fetch origin**을 누른 뒤, **Pull origin**이 나타나면 누른다.
 

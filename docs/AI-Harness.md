@@ -58,7 +58,7 @@ docs/
 8. 같은 폴더에서 `claude`를 실행하고, 폴더를 신뢰하는지 물으면 확인한 뒤 허용한다.
 9. `.claude/project-config.md` 매핑 표에 내 GitHub 로그인이 있는지 본다. "미정"이면 팀장에게 알려 준다.
 
-Firebase SDK는 저장소에 없다. 팀이 버전을 정하면 `docs/team-workflow.md` 3장대로 각자 가져온다.
+Firebase SDK는 저장소에 없다. Windows 빌드 시험이 끝났다는 안내를 받은 뒤 `docs/team-workflow.md` 3장 "Firebase SDK 설치"대로 각자 가져온다.
 
 그림이 깨져 보이면 `git lfs install` 후 `git lfs pull`을 실행한다.
 
@@ -70,7 +70,7 @@ Firebase SDK는 저장소에 없다. 팀이 버전을 정하면 `docs/team-workf
 | 공용 | `CLAUDE.md`, `.claude/settings.json`, `.claude/project-config.md`, `.claude/rules`, `.claude/skills`, `.claude/templates`, `docs/` | 커밋 |
 | 개인 | `CLAUDE.local.md`, `.claude/settings.local.json`, `~/.claude/`, MCP 사용자 등록, `gh` 인증 | 커밋하지 않음 |
 
-- 이 저장소는 공개다. 인증 토큰·API 키는 어떤 파일에도 쓰지 않는다. Firebase 앱 설정 파일(`google-services*.json`)은 예외로 올린다. 서비스 계정 키는 올리지 않는다.
+- 이 저장소는 공개다. 인증 토큰·API 키는 어떤 파일에도 쓰지 않는다. Firebase 앱 설정 파일(`Assets/google-services.json`)은 예외로 올린다. 서비스 계정 키는 올리지 않는다.
 - MCP는 개인 범위로 등록한다 (`claude mcp add --scope user ...` 또는 기본 local 범위). 프로젝트 `.mcp.json`은 팀 합의 없이 만들지 않는다.
 - `settings.json`은 AI가 흔히 쓰는 명령과 파일 편집을 막는 안전장치다. 모든 우회를 막지는 못하므로 GitHub 브랜치 보호를 함께 켠다. Unity MCP로 Scene을 저장하는 동작은 막지 못한다.
 
@@ -93,7 +93,7 @@ Firebase SDK는 저장소에 없다. 팀이 버전을 정하면 `docs/team-workf
 3. AI가 구현하면 내 Test Scene에서 직접 실행해 본다. 네트워크 기능은 두 명 이상을 띄운다.
 4. `/create-pr 12`를 실행한다. 포함될 파일을 보고 승인하면 커밋·Push·PR까지 한 번에 한다. **(두 번째 확인)**
 5. 팀원이 확인하고 병합한다. AI는 병합하지 않는다. 고쳐 달라는 의견을 받으면 같은 브랜치에서 고치고 `/create-pr 12`를 다시 실행한다. 기존 PR에 이어서 올라간다.
-6. 병합한 뒤 "Issue 12번 병합했어"라고 말하면 AI가 병합을 확인하고, 승인받아 Issue를 닫는다.
+6. 병합한 뒤 "Issue 12번 병합했어"라고 말하면 AI가 병합을 확인하고, 완료조건 체크와 결과 댓글, Issue 종료까지 다시 묻지 않고 처리한다. 확인하지 못한 완료조건이 있으면 닫지 않는다.
 
 명령을 실행해도 되는지 묻는 권한 창은 이 두 번의 확인과 별개로 뜰 수 있다.
 

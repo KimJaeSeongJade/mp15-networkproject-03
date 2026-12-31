@@ -30,19 +30,30 @@ disable-model-invocation: false
 다음을 짧게 보여 준다. DEEP이면 `behavior-guidelines.md` 5장 형식을 쓴다.
 - 무엇을 만들고, 어떤 파일을 바꾸는지
 - 완료 조건(완성 기준에서 가져온 것 포함)과 확인 방법 (네트워크 기능이면 몇 명을 띄워 무엇을 볼지)
-- 브랜치 이름, 새로 만들거나 고칠 Issue 내용
+- 브랜치 이름, 새로 만들거나 고칠 Issue 내용 (승인하면 Issue Status 변경과 브랜치 연결도 함께 한다)
 - 질문할 것
 
 계획을 보여 주고 승인을 기다린다. GitHub 쓰기가 없는 QUICK 작업만 기다리지 않는다. 계획만 요청받았으면 여기서 멈춘다.
 
 ## 4. 브랜치 준비
+**Issue 작업**
+1. Issue Status를 `In progress`로 바꾼다 (`issue-workflow` 5.1).
+2. 같은 Issue의 브랜치가 이미 있는지 본다 (`gh issue develop --list 12`, `git branch -a --list "*/12-*"`). 있으면 새로 만들지 않고 이어서 쓸지 묻는다. 연결은 `issue-workflow` 5.2를 따른다.
+3. 없으면 Issue에 연결된 브랜치를 만든다. GitHub의 최신 `develop`에서 만들어지고 원격에도 바로 생긴다.
+   ```bash
+   gh issue develop 12 --base develop --name feature/12-chain-sync --checkout
+   ```
+4. 브랜치가 연결됐는지, Issue와 보드가 `In progress`인지 확인한다 (`issue-workflow` 5.1).
+
+**Issue 없는 정리 작업**
 ```bash
 git fetch origin
 git switch develop
 git pull --ff-only origin develop
-git switch -c feature/12-chain-sync
+git switch -c docs/rule-update
 ```
-- 버그 수정이면 `fix/`, Issue 없는 정리 작업이면 `chore/`·`docs/`를 쓴다. 같은 Issue의 브랜치가 이미 있으면 새로 만들지 않고 이어서 쓸지 묻는다.
+- 버그 수정이면 `fix/`, Issue 없는 정리 작업이면 `chore/`·`docs/`를 쓴다.
+- 커밋하지 않은 변경은 보존한다. 브랜치를 바꿀 수 없다고 나오면 강제로 바꾸거나 stash하지 말고 알린다.
 - `develop`이 없거나 `pull`이 실패하면 멈추고 상태를 알린다. 임의로 merge·rebase하지 않는다.
 - Unity Editor가 열려 있으면 브랜치를 바꾸기 전에 Scene을 저장하라고 알린다.
 
