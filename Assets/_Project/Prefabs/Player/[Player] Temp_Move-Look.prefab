@@ -95,7 +95,6 @@ MonoBehaviour:
   _jumpInput: {fileID: 7551920607113921719, guid: 6bcb4f3849a726049b9fd6c917fa9e7b, type: 3}
   _moveSpeed: 5
   _accelerationTime: 0.25
-  _turnSpeed: 720
   _jumpSpeed: 5
   _groundLayer:
     serializedVersion: 2

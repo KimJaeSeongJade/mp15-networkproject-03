@@ -9,8 +9,6 @@ public class PlayerMovement : NetworkBehaviour
     [SerializeField] private float _moveSpeed = 5.6f;
     [Header("정지 상태에서 최대 이동 속도까지 걸리는 시간(초)")]
     [SerializeField] private float _accelerationTime = 0.3f;
-    [Header("몸이 이동 방향으로 도는 속도(도/초)")]
-    [SerializeField] private float _turnSpeed = 720f;
     [SerializeField] private float _jumpSpeed = 8f;
     [SerializeField] private LayerMask _groundLayer;
     [SerializeField] private float _groundCheckDistance = 0.1f;
@@ -171,12 +169,10 @@ public class PlayerMovement : NetworkBehaviour
         return cameraYaw * new Vector3(_moveInput.x, 0f, _moveInput.y);
     }
 
+    // 공중에서는 회전하지 않는다. 서서히 돌리면 도는 중에 점프했을 때 뒤를 본 채 날아가므로 바로 돌린다.
     private void RotatePlayer(Vector3 moveDirection)
     {
-        Quaternion targetRotation = Quaternion.LookRotation(moveDirection);
-        _rigidbody.MoveRotation(Quaternion.RotateTowards(_rigidbody.rotation,
-            targetRotation,
-            _turnSpeed * Time.fixedDeltaTime));
+        _rigidbody.MoveRotation(Quaternion.LookRotation(moveDirection));
     }
 
     // 상승 중에 발판 모서리를 스쳐도 점프가 끊기지 않도록, 바닥에서 멀어지지 않을 때만 점프를 끝낸다.
