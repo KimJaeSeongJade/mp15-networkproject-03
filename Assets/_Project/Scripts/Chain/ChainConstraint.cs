@@ -19,12 +19,35 @@ public class ChainConstraint : NetworkBehaviour
     // 안쪽으로 당기는 최대 속도(m/s). 길이를 갑자기 줄여도 튀어 오르지 않게 막는다.
     private const float MaxPullSpeed = 2f;
 
+    // 줄일 수 있는 가장 짧은 길이(m)
+    private const float MinLength = 0.5f;
+
+    // 이만큼 덜 당겨져도 팽팽한 것으로 본다(m). 흔들릴 때 매달림 상태가 깜빡이지 않게 한다.
+    private const float TautTolerance = 0.3f;
+
     private Rigidbody _rigidbody;
     private PlayerMovement _movement;
     private Transform _partner;
 
     // 짝이 플레이어가 아니면(움직이지 않는 시험용 짝) null이다.
     private PlayerMovement _partnerMovement;
+    private ChainConstraint _partnerChain;
+
+    // 내가 짝을 끌어올리며 줄인 길이(m). 매달린 짝도 같은 길이로 계산하도록 알려 준다.
+    private readonly NetworkVariable<float> _shortenedAmount = new NetworkVariable<float>(
+        writePerm: NetworkVariableWritePermission.Owner);
+
+    public Transform Partner => _partner;
+
+    // 둘 중 한 명이 줄이면 두 사람 모두에게 적용되는 현재 사슬 길이
+    public float CurrentLength => Mathf.Max(MinLength, _chainLength - GetShortenedAmount());
+
+    // 나는 공중에 있고 짝이 땅에서 버티며, 사슬이 팽팽하다.
+    public bool IsHanging => IsTaut() && !_movement.IsGrounded && !IsPullingEachOther();
+
+    // 짝이 공중에 있고 내가 땅에서 버티며, 사슬이 팽팽하다.
+    public bool IsPartnerHanging => IsTaut() && _movement.IsGrounded && !IsPullingEachOther()
+        && _partnerMovement != null;
 
     private void Awake()
     {
@@ -54,7 +77,7 @@ public class ChainConstraint : NetworkBehaviour
         }
 
         float distance = Vector3.Distance(transform.position, _partner.position);
-        Gizmos.color = distance < _chainLength ? Color.green : Color.red;
+        Gizmos.color = distance < CurrentLength ? Color.green : Color.red;
         Gizmos.DrawLine(transform.position, _partner.position);
     }
 #endif
@@ -64,6 +87,20 @@ public class ChainConstraint : NetworkBehaviour
     {
         _partner = partner;
         _partnerMovement = partner != null ? partner.GetComponent<PlayerMovement>() : null;
+        _partnerChain = partner != null ? partner.GetComponent<ChainConstraint>() : null;
+    }
+
+    // 사슬을 줄인다. 지금보다 긴 값은 무시한다. 내 캐릭터에서만 부른다.
+    public void ShortenLength(float length)
+    {
+        float targetLength = Mathf.Clamp(length, MinLength, CurrentLength);
+        _shortenedAmount.Value = _chainLength - targetLength;
+    }
+
+    // 원래 길이로 되돌린다. 내 캐릭터에서만 부른다.
+    public void ResetLength()
+    {
+        _shortenedAmount.Value = 0f;
     }
 
     private void ApplyChain()
@@ -78,7 +115,7 @@ public class ChainConstraint : NetworkBehaviour
         float outwardSpeed = Vector3.Dot(velocity, outward);
         Vector3 sideVelocity = velocity - outward * outwardSpeed;
 
-        if (distance >= _chainLength && IsHanging())
+        if (distance >= CurrentLength && IsHanging)
         {
             sideVelocity *= GetDampingRatio();
         }
@@ -91,7 +128,7 @@ public class ChainConstraint : NetworkBehaviour
     // 이번 물리 프레임에 허용할, 짝에게서 멀어지는 최대 속도. 음수면 짝 쪽으로 당긴다는 뜻이다.
     private float GetMaxOutwardSpeed(float distance, Vector3 outward)
     {
-        float remainingLength = _chainLength - distance;
+        float remainingLength = CurrentLength - distance;
         float sharedSpeed = GetSharedSpeed(outward);
 
         // 남은 길이만큼만 움직이게 한다. 길이를 넘은 뒤에 막으면 빠르게 떨어질 때 크게 넘어갔다가 되돌아온다.
@@ -136,9 +173,16 @@ public class ChainConstraint : NetworkBehaviour
         return _partnerMovement != null && _partnerMovement.IsGrounded == _movement.IsGrounded;
     }
 
-    private bool IsHanging()
+    private bool IsTaut()
     {
-        return !_movement.IsGrounded && !IsPullingEachOther();
+        return _partner != null
+            && Vector3.Distance(transform.position, _partner.position) >= CurrentLength - TautTolerance;
+    }
+
+    private float GetShortenedAmount()
+    {
+        float partnerAmount = _partnerChain != null ? _partnerChain._shortenedAmount.Value : 0f;
+        return Mathf.Max(_shortenedAmount.Value, partnerAmount);
     }
 
     private float GetDampingRatio()

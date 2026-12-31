@@ -32,6 +32,8 @@ public class PlayerMovement : NetworkBehaviour
     private Vector2 _moveInput;
     private bool _isJumpRequested;
     private bool _isJumping;
+    private bool _isMoveLocked;
+    private bool _isBeingPulled;
 
     // 사슬 계산에 쓰도록 짝에게도 알려 주는 상태다. 소유자만 쓰고 모두가 읽는다.
     private readonly NetworkVariable<bool> _isGrounded = new NetworkVariable<bool>(
@@ -84,7 +86,7 @@ public class PlayerMovement : NetworkBehaviour
         UpdateJumpState(isGrounded, groundNormal);
 
         // 점프 직후에는 바닥 검사 여유 거리 때문에 아직 땅으로 나온다. 이때 이동 처리를 하면 점프 속도가 지워진다.
-        bool canControl = isGrounded && !_isJumping;
+        bool canControl = isGrounded && !_isJumping && !_isBeingPulled;
 
         // 공중에서는 땅을 떠날 때의 수평 속도를 관성으로 유지한다.
         if (canControl)
@@ -95,6 +97,18 @@ public class PlayerMovement : NetworkBehaviour
 
         JumpPlayer(canControl);
         ShareMoveState(canControl && !_isJumping);
+    }
+
+    // 짝을 끌어올리는 동안처럼 제자리에 서 있어야 할 때 이동과 점프를 막는다.
+    public void SetMoveLocked(bool isLocked)
+    {
+        _isMoveLocked = isLocked;
+    }
+
+    // 짝에게 끌어올려지는 동안에는 발끝이 모서리에 스쳐도 공중으로 본다. 땅으로 보면 다 올라서기 전에 끝나 미끄러진다.
+    public void SetBeingPulled(bool isBeingPulled)
+    {
+        _isBeingPulled = isBeingPulled;
     }
 
     // 액션은 모든 플레이어가 공유하는 에셋이다. 다른 캐릭터가 사라질 때 내 입력까지 꺼지지 않도록 OnNetworkDespawn에서 Disable하지 않는다.
@@ -178,6 +192,11 @@ public class PlayerMovement : NetworkBehaviour
     // 입력 콜백은 키가 바뀔 때만 온다. 키를 누른 채 시점을 돌려도 따라가도록 물리 프레임마다 계산한다.
     private Vector3 GetMoveDirection()
     {
+        if (_isMoveLocked)
+        {
+            return Vector3.zero;
+        }
+
         Quaternion cameraYaw = Quaternion.Euler(0f, _cameraTransform.eulerAngles.y, 0f);
         return cameraYaw * new Vector3(_moveInput.x, 0f, _moveInput.y);
     }
@@ -209,7 +228,7 @@ public class PlayerMovement : NetworkBehaviour
         // 공중에서 누른 입력은 버린다. 남겨 두면 착지하는 순간 저절로 점프한다.
         _isJumpRequested = false;
 
-        if (!canJump)
+        if (!canJump || _isMoveLocked)
         {
             return;
         }
