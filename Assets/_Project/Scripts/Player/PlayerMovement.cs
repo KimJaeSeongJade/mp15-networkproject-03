@@ -33,6 +33,18 @@ public class PlayerMovement : NetworkBehaviour
     private bool _isJumpRequested;
     private bool _isJumping;
 
+    // 사슬 계산에 쓰도록 짝에게도 알려 주는 상태다. 소유자만 쓰고 모두가 읽는다.
+    private readonly NetworkVariable<bool> _isGrounded = new NetworkVariable<bool>(
+        writePerm: NetworkVariableWritePermission.Owner);
+    private readonly NetworkVariable<Vector3> _sharedVelocity = new NetworkVariable<Vector3>(
+        writePerm: NetworkVariableWritePermission.Owner);
+
+    // 땅에 서서 버틸 수 있는 상태인지. 점프로 올라가는 중이면 false다.
+    public bool IsGrounded => _isGrounded.Value;
+
+    // 땅에서는 입력으로 가려는 속도, 공중에서는 실제 속도다.
+    public Vector3 SharedVelocity => _sharedVelocity.Value;
+
     private void Awake()
     {
         _rigidbody = GetComponent<Rigidbody>();
@@ -82,6 +94,7 @@ public class PlayerMovement : NetworkBehaviour
         }
 
         JumpPlayer(canControl);
+        ShareMoveState(canControl && !_isJumping);
     }
 
     // 액션은 모든 플레이어가 공유하는 에셋이다. 다른 캐릭터가 사라질 때 내 입력까지 꺼지지 않도록 OnNetworkDespawn에서 Disable하지 않는다.
@@ -205,6 +218,13 @@ public class PlayerMovement : NetworkBehaviour
         velocity.y = _jumpSpeed;
         _rigidbody.linearVelocity = velocity;
         _isJumping = true;
+    }
+
+    // 땅에서 실제 속도를 알리면 사슬에 막혀 느려진 값이 다시 평균에 들어가 점점 멈춘다. 그래서 가려는 속도를 알린다.
+    private void ShareMoveState(bool isGrounded)
+    {
+        _isGrounded.Value = isGrounded;
+        _sharedVelocity.Value = isGrounded ? GetMoveDirection() * _moveSpeed : _rigidbody.linearVelocity;
     }
 
     // 설 수 있는 바닥이면 true와 바닥의 기울기(법선)를 돌려준다.
