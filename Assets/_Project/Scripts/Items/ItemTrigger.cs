@@ -6,5 +6,7 @@ public enum ItemTrigger
     // 점프 키. 쓸 때마다 횟수가 준다.
     Jump,
     // 선택해 두면 동작한다. 실제로 동작한 시간만큼 준다.
-    Passive
+    Passive,
+    // 마우스 왼쪽 버튼을 누르는 동안 동작한다. 실제로 동작한 시간만큼 준다.
+    AttackHold
 }
