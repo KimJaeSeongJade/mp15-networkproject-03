@@ -21,6 +21,8 @@ public class GameBootstrap : MonoBehaviour
 
     public IAuthService AuthService { get; private set; }
 
+    public SessionManager SessionManager { get; private set; }
+
     // 게임 흐름을 끄면 null이다.
     public GameFlowManager FlowManager { get; private set; }
 
@@ -52,6 +54,7 @@ public class GameBootstrap : MonoBehaviour
         }
 
         AuthService = new AnonymousAuthService();
+        SessionManager = new SessionManager();
 
         if (_startGameFlow)
         {
@@ -78,6 +81,8 @@ public class GameBootstrap : MonoBehaviour
         }
 
         FlowManager?.Dispose();
+        // 세션에서 나가려면 로그인이 유지되어 있어야 하므로 인증보다 먼저 정리한다.
+        SessionManager?.Dispose();
         AuthService?.Dispose();
         Instance = null;
     }
