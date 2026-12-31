@@ -5,6 +5,7 @@ using UnityEngine.InputSystem;
 // 캐릭터가 가진 아이템 두 칸. 캐릭터의 소유자만 줍고 쓰며, 나머지는 동기화된 내용을 받는다.
 // 트리거를 받을 수 있게 Rigidbody가 있는 캐릭터 루트에 붙인다.
 [RequireComponent(typeof(Bat))]
+[RequireComponent(typeof(SelfItem))]
 public class ItemSlots : NetworkBehaviour
 {
     // 판정 담당이 바뀌면 응답이 오지 않을 수 있다. 이 시간이 지나면 다시 요청한다.
@@ -23,12 +24,17 @@ public class ItemSlots : NetworkBehaviour
     private readonly NetworkVariable<ItemSlot> _secondSlot = new NetworkVariable<ItemSlot>(writePerm: NetworkVariableWritePermission.Owner);
 
     private Bat _bat;
+    private SelfItem _selfItem;
     private ItemPickup _pendingPickup;
     private float _pickupRetryTime;
 
     // 내 조작에만 쓰므로 동기화하지 않는다.
     private int _selectedSlotNumber = NoSlot;
     private int _lastUseFrame = -1;
+
+    // 누르는 동안 쓰는 아이템의 남은 시간. 쓰는 중에는 여기서만 줄이고, 멈출 때 칸에 적어 한 번만 동기화한다.
+    private bool _isHolding;
+    private float _holdRemainingSeconds;
 
     // 기본 공격은 이 값이 false일 때만 나간다.
     // 마지막 아이템을 쓰면 선택이 바로 풀리므로, 같은 클릭으로 공격까지 나가지 않게 쓴 프레임도 막는다.
@@ -37,6 +43,7 @@ public class ItemSlots : NetworkBehaviour
     private void Awake()
     {
         _bat = GetComponent<Bat>();
+        _selfItem = GetComponent<SelfItem>();
     }
 
     public override void OnNetworkSpawn()
@@ -65,6 +72,23 @@ public class ItemSlots : NetworkBehaviour
         _secondSlotAction.action.performed -= OnSecondSlotInput;
         _useAction.action.performed -= OnUseInput;
         _selectedSlotNumber = NoSlot;
+        _isHolding = false;
+    }
+
+    private void FixedUpdate()
+    {
+        if (!IsSpawned || !IsOwner)
+        {
+            return;
+        }
+
+        if (!TryGetHoldItem(out ItemData data))
+        {
+            StopHolding();
+            return;
+        }
+
+        HoldSelectedSlot(data);
     }
 
     // Enter가 아니라 Stay를 써서, 칸이 찬 채로 닿아 있다가 칸을 비우면 바로 줍게 한다.
@@ -94,7 +118,7 @@ public class ItemSlots : NetworkBehaviour
             return;
         }
 
-        ItemSlot item = new ItemSlot { ItemId = data.Id, RemainingUses = data.UseCount };
+        ItemSlot item = new ItemSlot { ItemId = data.Id, RemainingUses = data.UseCount, RemainingSeconds = data.TotalUseSeconds };
 
         if (_firstSlot.Value.IsEmpty)
         {
@@ -140,6 +164,9 @@ public class ItemSlots : NetworkBehaviour
             return;
         }
 
+        // 선택이 바뀌기 전에 쓰던 칸에 남은 시간을 적는다.
+        StopHolding();
+
         bool isDeselecting = _selectedSlotNumber == slotNumber;
         _selectedSlotNumber = isDeselecting ? NoSlot : slotNumber;
         Debug.Log($"[ItemSlots] 플레이어 {OwnerClientId} {slotNumber}번 칸 {(isDeselecting ? "선택 해제" : "선택")}");
@@ -168,6 +195,56 @@ public class ItemSlots : NetworkBehaviour
 
         if (item.RemainingUses > 0)
         {
+            slot.Value = item;
+            return;
+        }
+
+        slot.Value = default;
+        _selectedSlotNumber = NoSlot;
+    }
+
+    // 선택한 칸이 누르는 동안 쓰는 아이템이고, 지금 버튼을 누르고 있으면 true다.
+    private bool TryGetHoldItem(out ItemData data)
+    {
+        data = null;
+
+        return _selectedSlotNumber != NoSlot
+            && _useAction.action.IsPressed()
+            && _catalog.TryGetItem(GetSlot(_selectedSlotNumber).Value.ItemId, out data)
+            && data.Trigger == ItemTrigger.AttackHold;
+    }
+
+    private void HoldSelectedSlot(ItemData data)
+    {
+        if (!_isHolding)
+        {
+            _isHolding = true;
+            _holdRemainingSeconds = GetSlot(_selectedSlotNumber).Value.RemainingSeconds;
+        }
+
+        _selfItem.Rise(data.Strength);
+        _holdRemainingSeconds -= Time.fixedDeltaTime;
+
+        if (_holdRemainingSeconds <= 0f)
+        {
+            StopHolding();
+        }
+    }
+
+    private void StopHolding()
+    {
+        if (!_isHolding)
+        {
+            return;
+        }
+
+        _isHolding = false;
+        NetworkVariable<ItemSlot> slot = GetSlot(_selectedSlotNumber);
+
+        if (_holdRemainingSeconds > 0f)
+        {
+            ItemSlot item = slot.Value;
+            item.RemainingSeconds = _holdRemainingSeconds;
             slot.Value = item;
             return;
         }
@@ -205,7 +282,7 @@ public class ItemSlots : NetworkBehaviour
 
     private void LogSlot(string slotName, ItemSlot slot)
     {
-        string content = slot.IsEmpty ? "빈 칸" : $"아이템 {slot.ItemId}번, {slot.RemainingUses}회";
+        string content = slot.IsEmpty ? "빈 칸" : $"아이템 {slot.ItemId}번, {slot.RemainingUses}회, {slot.RemainingSeconds:F1}초";
         Debug.Log($"[ItemSlots] 플레이어 {OwnerClientId} {slotName} 칸: {content}");
     }
 }

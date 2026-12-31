@@ -10,7 +10,6 @@ public class ItemSpawner : NetworkBehaviour
     private const float OccupiedDistance = 0.5f;
 
     [SerializeField] private ItemCatalog _catalog;
-    [SerializeField] private ItemPickup _pickupPrefab;
     [Tooltip("아이템이 나올 수 있는 지점. 서로 0.5m보다 멀리 둔다")]
     [SerializeField] private Transform[] _spawnPoints;
     [Tooltip("새 아이템을 만드는 간격(초)")]
@@ -56,8 +55,7 @@ public class ItemSpawner : NetworkBehaviour
         }
 
         Transform point = _emptyPoints[Random.Range(0, _emptyPoints.Count)];
-        ItemPickup pickup = Instantiate(_pickupPrefab, point.position, point.rotation);
-        pickup.SetItem(item);
+        ItemPickup pickup = Instantiate(item.PickupPrefab, point.position, point.rotation);
 
         // 룸에서 경기로 넘어갈 때처럼 씬이 바뀌면 함께 사라지게 한다.
         pickup.NetworkObject.Spawn(true);
