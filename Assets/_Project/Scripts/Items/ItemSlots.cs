@@ -4,6 +4,7 @@ using UnityEngine.InputSystem;
 
 // 캐릭터가 가진 아이템 두 칸. 캐릭터의 소유자만 줍고 쓰며, 나머지는 동기화된 내용을 받는다.
 // 트리거를 받을 수 있게 Rigidbody가 있는 캐릭터 루트에 붙인다.
+[RequireComponent(typeof(Bat))]
 public class ItemSlots : NetworkBehaviour
 {
     // 판정 담당이 바뀌면 응답이 오지 않을 수 있다. 이 시간이 지나면 다시 요청한다.
@@ -20,6 +21,7 @@ public class ItemSlots : NetworkBehaviour
     private readonly NetworkVariable<ItemSlot> _firstSlot = new NetworkVariable<ItemSlot>(writePerm: NetworkVariableWritePermission.Owner);
     private readonly NetworkVariable<ItemSlot> _secondSlot = new NetworkVariable<ItemSlot>(writePerm: NetworkVariableWritePermission.Owner);
 
+    private Bat _bat;
     private ItemPickup _pendingPickup;
     private float _pickupRetryTime;
 
@@ -30,6 +32,11 @@ public class ItemSlots : NetworkBehaviour
     // 기본 공격은 이 값이 false일 때만 나간다.
     // 마지막 아이템을 쓰면 선택이 바로 풀리므로, 같은 클릭으로 공격까지 나가지 않게 쓴 프레임도 막는다.
     public bool IsBlockingBasicAttack => _selectedSlotNumber != NoSlot || Time.frameCount == _lastUseFrame;
+
+    private void Awake()
+    {
+        _bat = GetComponent<Bat>();
+    }
 
     public override void OnNetworkSpawn()
     {
@@ -141,6 +148,13 @@ public class ItemSlots : NetworkBehaviour
 
         NetworkVariable<ItemSlot> slot = GetSlot(_selectedSlotNumber);
         ItemSlot item = slot.Value;
+
+        // 재사용 시간이라 휘두르지 못했으면 횟수를 줄이지 않는다. 헛스윙은 쓴 것으로 본다.
+        if (item.ItemId == Bat.ItemId && !_bat.TrySwing())
+        {
+            return;
+        }
+
         Debug.Log($"[ItemSlots] 플레이어 {OwnerClientId}: 아이템 {item.ItemId}번 사용");
 
         _lastUseFrame = Time.frameCount;
