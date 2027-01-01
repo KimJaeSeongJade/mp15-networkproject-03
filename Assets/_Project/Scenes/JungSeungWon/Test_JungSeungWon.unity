@@ -304,10 +304,6 @@ PrefabInstance:
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
-    - target: {fileID: 4981424556787237337, guid: 2c8e791f0e49f9540a180486bd7a040f, type: 3}
-      propertyPath: m_TextStyleHashCode
-      value: -1183493901
-      objectReference: {fileID: 0}
     - target: {fileID: 5224198698815042286, guid: 2c8e791f0e49f9540a180486bd7a040f, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
@@ -315,14 +311,6 @@ PrefabInstance:
     - target: {fileID: 5301941543551048963, guid: 2c8e791f0e49f9540a180486bd7a040f, type: 3}
       propertyPath: m_Name
       value: RoomUI
-      objectReference: {fileID: 0}
-    - target: {fileID: 5368369876433945125, guid: 2c8e791f0e49f9540a180486bd7a040f, type: 3}
-      propertyPath: m_TextStyleHashCode
-      value: -1183493901
-      objectReference: {fileID: 0}
-    - target: {fileID: 5724676726571517198, guid: 2c8e791f0e49f9540a180486bd7a040f, type: 3}
-      propertyPath: m_TextStyleHashCode
-      value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 6240676062573807899, guid: 2c8e791f0e49f9540a180486bd7a040f, type: 3}
       propertyPath: m_TextStyleHashCode
@@ -441,10 +429,6 @@ PrefabInstance:
       value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 8118501983976673683, guid: 2c8e791f0e49f9540a180486bd7a040f, type: 3}
-      propertyPath: m_TextStyleHashCode
-      value: -1183493901
-      objectReference: {fileID: 0}
-    - target: {fileID: 8558082862209809615, guid: 2c8e791f0e49f9540a180486bd7a040f, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
