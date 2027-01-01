@@ -40,13 +40,14 @@
 2. 저장소 Clone 후 `develop` 브랜치로 전환합니다. `main`이 먼저 열리지만 작업은 `develop`에서 시작합니다.
 3. Unity `6000.3.9f1`을 설치한 뒤, 저장소 폴더에서 `powershell -ExecutionPolicy Bypass -File tools\check-setup.ps1`을 실행해 PC 준비 상태를 확인합니다. `[필요]`가 나오면 안내대로 고칩니다.
 4. `develop`에서 Unity Hub로 이 폴더를 엽니다. 프로젝트를 새로 만들지 않습니다.
-5. `.claude/project-config.md`에서 `미정` 항목과 담당 표를 확인합니다.
-6. 개인 메모·로컬 권한은 Git 제외 파일(`CLAUDE.local.md`, `.claude/settings.local.json`)에 둡니다.
+5. Firebase SDK는 저장소에 없습니다. Windows 빌드 시험이 끝났다는 안내를 받은 뒤 `docs/team-workflow.md` 3장 "Firebase SDK 설치"를 따라 가져옵니다.
+6. `.claude/project-config.md`에서 `미정` 항목과 담당 표를 확인합니다.
+7. 개인 메모·로컬 권한은 Git 제외 파일(`CLAUDE.local.md`, `.claude/settings.local.json`)에 둡니다.
 
 ## 일상 개발 루프
-1. **시작:** `/start-issue <번호>`로 이슈와 `docs/spec.md`의 관련 장, 완성 기준을 읽고 최신 `develop`에서 작업 브랜치를 만듭니다.
+1. **시작:** `/start-issue <번호>`로 이슈와 `docs/spec.md`의 관련 장, 완성 기준을 읽고 최신 `develop`에서 Issue에 연결된 작업 브랜치를 만듭니다. Issue는 `In progress`가 됩니다.
 2. **구현·검증:** 기능은 Prefab 중심으로 만들고 본인 `Test_*.unity` 씬에서 검증합니다. 네트워크 기능은 2인 이상 클라이언트로 확인합니다.
-3. **PR:** `/create-pr <번호>`로 보호 대상 파일·`.meta` 누락·테스트 여부를 확인한 뒤 `develop` 대상 PR을 올립니다. 병합한 뒤에는 Issue를 직접 닫습니다.
+3. **PR:** `/create-pr <번호>`로 보호 대상 파일·`.meta` 누락·테스트 여부를 확인한 뒤 `develop` 대상 PR을 올립니다. Issue는 `In review`가 됩니다. 병합한 뒤 "Issue 12번 병합했어"라고 말하면 완료조건을 확인하고 Issue를 닫습니다.
 4. **문서 반영:** 규칙 변경은 `docs/spec.md` 먼저 수정하고, 사람용 기술문서·다이어그램이 필요할 때만 `write-tech-doc` 스킬을 호출합니다.
 
 ## 문서·스킬 선택 치트시트

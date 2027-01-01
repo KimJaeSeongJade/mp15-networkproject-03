@@ -21,7 +21,7 @@ disable-model-invocation: false
 ```text
 최신 develop
    └── feature/12-chain-sync
-           └── PR (Squash) → develop (함께 실행해 확인)
+           └── PR (Merge commit) → develop (함께 실행해 확인)
                        └── PR (Merge commit) → main (확인 완료 후)
 ```
 - 작업 브랜치는 **항상 최신 `develop`** 기준으로 만든다. `main`에서 분기하지 않는다. 작업 브랜치를 `main`에 직접 병합하지 않는다.
@@ -34,6 +34,7 @@ disable-model-invocation: false
 - 형식: `feature/<실제 Issue 번호>-<영문 소문자 kebab-case>`. 버그 수정은 `fix/`를 쓴다. 예: Issue `#12` → `feature/12-chain-sync`
 - Issue 제목을 `gh issue view <번호> --json title`로 조회하여 의미를 보존하는 짧은 영문으로 만든다. 공백·특수문자는 `-`로 정리한다.
 - 제목을 조회할 수 없다면 임의로 만들지 말고 확인을 요청한다.
+- Issue 작업 브랜치는 `gh issue develop`으로 만들어 Issue에 연결한다 (`start-issue` 4장).
 - 기존 브랜치를 임의로 이름 변경하거나 중복 생성하지 않는다.
 
 ## 4. 커밋 메시지 (Conventional Commits v1.0.0)
@@ -76,8 +77,8 @@ disable-model-invocation: false
 - 설명은 변경 내용을 간결하게 쓴다. **한국어와 영어를 자연스럽게 혼용한다.** 클래스명, 시스템명, 기술 용어는 영어를 유지해도 된다. 끝 마침표 없이, 제목 전체 72자 이내를 권장한다.
 - 기존 `[feat]`, `[fix]` 같은 대괄호 형식은 쓰지 않는다.
 - body는 필요할 때만 무엇을·왜 바꿨는지 쓴다.
-- GitHub Issue 번호는 제목에 넣지 않고 필요 시 footer에 `Refs #12`로 쓴다. Issue를 닫는 `Closes #12`는 PR 본문에만 쓴다 (5장).
-- `develop` → `main` Merge commit 제목(5.1)과 `git revert` 기본 메시지(`Revert "..."`)는 형식 검증 대상에서 제외한다.
+- GitHub Issue 번호는 커밋 제목에 넣지 않고 (PR 제목은 5.1을 따른다) 필요 시 footer에 `Refs #12`로 쓴다. Issue를 닫는 `Closes #12`는 PR 본문에만 쓴다 (5장).
+- PR 제목을 그대로 쓰는 병합 커밋 제목(5.1)과 `git revert` 기본 메시지(`Revert "..."`)는 형식 검증 대상에서 제외한다.
 
 예:
 ```text
@@ -147,21 +148,25 @@ Refs #20
 ## 5. PR 정책
 - 작업 PR: `feature/…`·`fix/…`·`chore/…`·`docs/…` → `develop`. PR을 만들 때 대상 브랜치를 `--base develop`으로 명시한다.
 - 통합 PR: `develop` → `main` (함께 실행해 본 뒤 별도 요청 시)
-- PR 본문에 관련 Issue(`Closes #번호`, 일부만 끝났으면 `Refs #번호`), 변경사항, 테스트 방법, 완료조건별 검증 결과(확인함/확인 못 함, 멀티 검증 여부), 바뀐 Scene·Prefab 목록, Main Scene 배치 요청(해당 시)을 적는다.
-- `Closes`는 PR이 저장소 **기본 브랜치**에 병합될 때만 Issue를 닫는다. 이 저장소의 기본 브랜치는 `main`이라 `develop`에 병합해도 닫히지 않는다. 병합 후 `issue-workflow` 7단계로 닫는다.
+- PR 본문에 관련 Issue(아래 기준), 변경사항, 테스트 방법, 완료조건별 검증 결과(확인함/확인 못 함, 멀티 검증 여부), 바뀐 Scene·Prefab 목록, Main Scene 배치 요청(해당 시)을 적는다.
+- 관련 Issue: 완료조건을 모두 충족했으면 `Closes #번호`, 일부만 구현했거나 충족하지 못한 완료조건이 있으면 `Refs #번호`를 쓴다.
+- `Closes`는 PR이 저장소 **기본 브랜치**에 병합될 때만 Issue를 닫는다. 이 저장소의 기본 브랜치는 `main`이라 `develop` 대상 PR은 Issue에 자동으로 연결되지도, 병합할 때 닫히지도 않는다. 연결은 `issue-workflow` 5.2, 종료는 7단계로 따로 한다.
 - Agent는 PR을 병합하지 않는다.
 
 ### 5.1 PR 제목
 | PR | 형식 | 예 |
 | --- | --- | --- |
-| 작업 → `develop` | 4장 커밋 형식 (Squash 커밋 제목이 된다) | `feat(chain): 짝 사이 거리 제한 구현` |
+| Issue 작업(`feature/`, `fix/`) → `develop` | `Merge: #<Issue 번호> <작업 요약>` | `Merge: #83 이메일 로그인 구현` |
+| Issue 없는 `chore/`, `docs/` → `develop` | `Merge: <작업 요약>` | `Merge: 점령전 연장 규칙 반영` |
 | `develop` → `main` | `Release: 내용` | `Release: 점령전 플레이 버전` |
 
-- PR 번호는 제목에 쓰지 않는다. GitHub가 자동으로 붙인다.
+- `#` 뒤에는 PR 번호가 아니라 작업한 **Issue 번호**를 쓴다.
+- 작업 요약은 한국어로 간결하게 쓴다. 클래스명, 시스템명, 기술 용어는 영어를 유지해도 된다.
+- 병합 커밋 제목은 PR 제목과 같게 한다. 병합 창에 `Merge pull request #...`가 나오면 병합하는 사람이 PR 제목으로 고친다.
 
 ### 5.2 병합 방식
-- 작업 → `develop`: **Squash and merge**. 기능 하나가 `develop` 기록 한 줄이 된다.
-- `develop` → `main`: **Create a merge commit**. Squash하면 두 브랜치의 기록이 갈라져 다음 병합 때 충돌하므로 쓰지 않는다.
+- 작업 → `develop`, `develop` → `main` 모두 **Create a merge commit**을 쓴다.
+- `develop` → `main`을 Squash하면 두 브랜치의 기록이 갈라져 다음 병합 때 충돌한다.
 
 ## 6. 안전
 - 작업 트리의 미커밋 변경을 임의로 삭제·덮어쓰기·stash하지 않는다.

@@ -8,7 +8,7 @@
       "Edit(**/*.unity)",
       "Edit(**/*.prefab)",
       "Edit(**/*.meta)",
-      "Edit(/Assets/ThirdParty/**)",
+      "Edit(/Assets/Imports/**)",
       "Bash(git push --force*)",
       "Bash(git push --all*)",
       "Bash(git push --mirror*)",

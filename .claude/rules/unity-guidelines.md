@@ -18,7 +18,7 @@ paths:
 
 ## 2. 프로젝트 폴더
 - 새 콘텐츠는 `Assets/_Project/` 아래에 둔다. 폴더 구조는 `.claude/project-config.md` "Unity"가 원본이다.
-- 외부 에셋은 `Assets/ThirdParty/`에 두고 수정하지 않는다. 고쳐야 하면 `_Project`에 Prefab Variant나 사본을 만든다.
+- 외부 에셋은 `Assets/Imports/`에 두고 수정하지 않는다. 고쳐야 하면 `_Project`에 Prefab Variant나 사본을 만든다.
 - 기존 폴더 구조를 따르며 중복 폴더를 만들지 않는다.
 
 ## 3. Scene 및 에셋 보호

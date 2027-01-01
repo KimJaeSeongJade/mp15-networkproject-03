@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2dc98f7a30db414e9eadb43ba03daec, type: 3}
+  m_Name: Bat
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  _id: 1
+  _displayName: "\uBC29\uB9DD\uC774"
+  _icon: {fileID: 0}
+  _pickupPrefab: {fileID: 6235469256112266051, guid: db483e3b5c37f464484be746d468d30b, type: 3}
+  _spawnWeight: 1
+  _useType: 0
+  _trigger: 0
+  _useCount: 3
+  _totalUseSeconds: 0
+  _cooldownSeconds: 0.8
+  _strength: 5
+  _range: 1.5
+  _durationSeconds: 0
