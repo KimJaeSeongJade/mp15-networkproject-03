@@ -4,9 +4,10 @@ using Unity.Netcode;
 using UnityEngine;
 
 // 방망이처럼 휘두르는 아이템. 세기, 거리, 재사용 시간은 ItemData에서 받는다.
-// 휘두르는 동작은 모두에게 보여 주고, 맞은 상대는 지금은 로그로만 남긴다.
-// 짝 제외와 판정 담당의 인정은 #50, 밀어내기는 #17이 합쳐진 뒤에 넣는다.
+// 휘두르는 동작은 모두에게 보여 주고, 맞은 상대는 짝을 빼고 밀어낸다.
+// 지금은 때린 사람의 기기가 타격을 인정한다. 판정 담당의 요청 창구(#50)가 생기면 그쪽으로 옮긴다.
 [RequireComponent(typeof(HitDetector))]
+[RequireComponent(typeof(ChainConstraint))]
 public class Bat : NetworkBehaviour
 {
     [Tooltip("방망이 모양의 회전축. 캐릭터의 자식으로 두며, 휘두를 때만 보인다")]
@@ -21,12 +22,14 @@ public class Bat : NetworkBehaviour
     private readonly HashSet<ulong> _hitIds = new HashSet<ulong>();
 
     private HitDetector _hitDetector;
+    private ChainConstraint _chain;
     private float _nextSwingTime;
     private Coroutine _swingCoroutine;
 
     private void Awake()
     {
         _hitDetector = GetComponent<HitDetector>();
+        _chain = GetComponent<ChainConstraint>();
         _swingPivot.gameObject.SetActive(false);
     }
 
@@ -53,10 +56,24 @@ public class Bat : NetworkBehaviour
 
         foreach (ulong hitId in _hitIds)
         {
-            Debug.Log($"[Bat] 오브젝트 {hitId}번 맞음, 미는 방향 {transform.forward}, 세기 {item.Strength}");
+            KnockBack(hitId, item.Strength);
         }
 
         return true;
+    }
+
+    // 때린 사람의 기기에서만 불려 한 번만 밀린다. 실제로 미는 것은 맞은 캐릭터의 소유자다.
+    private void KnockBack(ulong hitId, float strength)
+    {
+        NetworkObject target = NetworkManager.SpawnManager.SpawnedObjects[hitId];
+
+        if (target.transform == _chain.Partner || !target.TryGetComponent(out PlayerKnockback knockback))
+        {
+            return;
+        }
+
+        knockback.ApplyKnockback(transform.forward, strength);
+        Debug.Log($"[Bat] 오브젝트 {hitId}번 밀어냄, 방향 {transform.forward}, 세기 {strength}");
     }
 
     // 동작만 보여 준다. 누가 맞았는지는 여기서 정하지 않는다.
