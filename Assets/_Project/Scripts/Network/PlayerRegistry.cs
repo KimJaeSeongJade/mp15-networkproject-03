@@ -16,7 +16,7 @@ public class PlayerRegistry : NetworkBehaviour
 
     private static readonly TimeSpan LeaveNoticeTimeout = TimeSpan.FromSeconds(1);
 
-    private readonly NetworkList<PlayerInfo> _players = new(writePerm: NetworkVariableWritePermission.Owner);
+    private readonly NetworkVariable<PlayerInfoList> _players = new(new PlayerInfoList(), writePerm: NetworkVariableWritePermission.Owner);
 
     private SessionManager _sessionManager;
 
@@ -28,19 +28,21 @@ public class PlayerRegistry : NetworkBehaviour
     public static event Action<PlayerEvent, PlayerInfo> PlayerChanged;
 
     // 목록의 항목 수. 끊긴 사람과 나간 사람도 세므로 지금 접속한 인원이 아니다.
-    public int Count => _players.Count;
+    public int Count => _players.Value.Count;
 
     // 들어온 순서대로 0부터 Count - 1까지다.
     public PlayerInfo GetPlayer(int index)
     {
-        return _players[index];
+        return _players.Value[index];
     }
 
     // 지금 접속해 있는 사람만 찾는다.
     public bool TryGetPlayerByClientId(ulong clientId, out PlayerInfo player)
     {
-        foreach (PlayerInfo candidate in _players)
+        for (int i = 0; i < Count; i++)
         {
+            PlayerInfo candidate = GetPlayer(i);
+
             if (candidate.ClientId == clientId && candidate.State == PlayerConnectionState.Connected)
             {
                 player = candidate;
@@ -56,7 +58,7 @@ public class PlayerRegistry : NetworkBehaviour
     public int GetTeam(FixedString64Bytes playerId)
     {
         int index = FindIndex(playerId);
-        return index < 0 ? PlayerInfo.NoTeam : _players[index].TeamIndex;
+        return index < 0 ? PlayerInfo.NoTeam : GetPlayer(index).TeamIndex;
     }
 
     // 짝이 없거나 나갔으면 null이다. 끊긴 짝은 돌려주므로 State로 구분한다.
@@ -69,8 +71,10 @@ public class PlayerRegistry : NetworkBehaviour
             return null;
         }
 
-        foreach (PlayerInfo candidate in _players)
+        for (int i = 0; i < Count; i++)
         {
+            PlayerInfo candidate = GetPlayer(i);
+
             if (candidate.TeamIndex == team && candidate.PlayerId != playerId && candidate.State != PlayerConnectionState.Left)
             {
                 return candidate;
@@ -91,7 +95,7 @@ public class PlayerRegistry : NetworkBehaviour
             return false;
         }
 
-        PlayerInfo player = _players[index];
+        PlayerInfo player = GetPlayer(index);
 
         if (player.TeamIndex == teamIndex)
         {
@@ -105,7 +109,7 @@ public class PlayerRegistry : NetworkBehaviour
         }
 
         player.TeamIndex = teamIndex;
-        _players[index] = player;
+        SetPlayer(index, player);
         return true;
     }
 
@@ -132,7 +136,7 @@ public class PlayerRegistry : NetworkBehaviour
         Instance = this;
         _sessionManager = GameBootstrap.Instance.SessionManager;
         _sessionManager.StateChanged += OnSessionStateChanged;
-        _players.OnListChanged += OnPlayersChanged;
+        _players.OnValueChanged += OnPlayersChanged;
         NetworkManager.OnConnectionEvent += OnConnectionEvent;
         TryRegister();
     }
@@ -145,7 +149,7 @@ public class PlayerRegistry : NetworkBehaviour
         }
 
         _sessionManager.StateChanged -= OnSessionStateChanged;
-        _players.OnListChanged -= OnPlayersChanged;
+        _players.OnValueChanged -= OnPlayersChanged;
         NetworkManager.OnConnectionEvent -= OnConnectionEvent;
         Instance = null;
     }
@@ -187,7 +191,7 @@ public class PlayerRegistry : NetworkBehaviour
         FixedString64Bytes playerId = GameBootstrap.Instance.AuthService.PlayerId;
         int index = FindIndex(playerId);
 
-        if (index >= 0 && _players[index].ClientId == NetworkManager.LocalClientId && _players[index].State == PlayerConnectionState.Connected)
+        if (index >= 0 && GetPlayer(index).ClientId == NetworkManager.LocalClientId && GetPlayer(index).State == PlayerConnectionState.Connected)
         {
             return;
         }
@@ -232,11 +236,11 @@ public class PlayerRegistry : NetworkBehaviour
 
         if (index < 0)
         {
-            _players.Add(player);
+            SetPlayer(Count, player);
             return;
         }
 
-        PlayerInfo previous = _players[index];
+        PlayerInfo previous = GetPlayer(index);
 
         // 기존 연결이 살아 있으면 바꾸지 않는다. 그 연결이 끊기면 요청한 쪽이 다시 등록한다.
         if (previous.State == PlayerConnectionState.Connected)
@@ -255,7 +259,7 @@ public class PlayerRegistry : NetworkBehaviour
             player.TeamIndex = previous.TeamIndex;
         }
 
-        _players[index] = player;
+        SetPlayer(index, player);
     }
 
     [Rpc(SendTo.Authority)]
@@ -269,9 +273,9 @@ public class PlayerRegistry : NetworkBehaviour
 
     private void MarkLeft(ulong clientId)
     {
-        for (int i = 0; i < _players.Count; i++)
+        for (int i = 0; i < Count; i++)
         {
-            if (_players[i].ClientId == clientId)
+            if (GetPlayer(i).ClientId == clientId)
             {
                 SetState(i, PlayerConnectionState.Left);
             }
@@ -286,18 +290,23 @@ public class PlayerRegistry : NetworkBehaviour
             return;
         }
 
-        for (int i = 0; i < _players.Count; i++)
+        for (int i = 0; i < Count; i++)
         {
-            if (_players[i].State == PlayerConnectionState.Connected && !NetworkManager.ConnectedClientsIds.Contains(_players[i].ClientId))
+            if (GetPlayer(i).State == PlayerConnectionState.Connected && !NetworkManager.ConnectedClientsIds.Contains(GetPlayer(i).ClientId))
             {
                 SetState(i, PlayerConnectionState.Disconnected);
             }
         }
     }
 
+    private void SetPlayer(int index, PlayerInfo player)
+    {
+        _players.Value = _players.Value.With(index, player);
+    }
+
     private void SetState(int index, PlayerConnectionState state)
     {
-        PlayerInfo player = _players[index];
+        PlayerInfo player = GetPlayer(index);
 
         // 같은 값을 다시 쓰면 모두에게 알림이 한 번 더 간다.
         if (player.State == state)
@@ -306,7 +315,7 @@ public class PlayerRegistry : NetworkBehaviour
         }
 
         player.State = state;
-        _players[index] = player;
+        SetPlayer(index, player);
     }
 
     private bool IsLeaveDelivered()
@@ -324,34 +333,46 @@ public class PlayerRegistry : NetworkBehaviour
         }
 
         int index = FindIndex(GameBootstrap.Instance.AuthService.PlayerId);
-        return index < 0 || _players[index].State == PlayerConnectionState.Left;
+        return index < 0 || GetPlayer(index).State == PlayerConnectionState.Left;
     }
 
-    private void OnPlayersChanged(NetworkListEvent<PlayerInfo> change)
+    // 목록에서 사람을 지우지 않으므로 같은 순서끼리 비교한다.
+    private void OnPlayersChanged(PlayerInfoList previousPlayers, PlayerInfoList players)
     {
-        PlayerInfo player = change.Value;
-        PlayerInfo previous = change.PreviousValue;
+        for (int i = 0; i < players.Count; i++)
+        {
+            PlayerInfo player = players[i];
+            int previousTeam = PlayerInfo.NoTeam;
 
-        if (change.Type == NetworkListEvent<PlayerInfo>.EventType.Add)
-        {
-            PlayerChanged?.Invoke(PlayerEvent.Joined, player);
-        }
-        else if (change.Type == NetworkListEvent<PlayerInfo>.EventType.Value)
-        {
-            if (player.State != previous.State)
+            if (i >= previousPlayers.Count)
             {
-                PlayerChanged?.Invoke(GetStateEvent(previous.State, player.State), player);
+                PlayerChanged?.Invoke(PlayerEvent.Joined, player);
             }
-            else if (player.TeamIndex != previous.TeamIndex)
+            else
+            {
+                previousTeam = previousPlayers[i].TeamIndex;
+
+                if (player.State != previousPlayers[i].State)
+                {
+                    PlayerChanged?.Invoke(GetStateEvent(previousPlayers[i].State, player.State), player);
+
+                    // 내 이전 연결이 끊긴 것으로 기록되면 지금 연결로 다시 등록한다.
+                    if (player.State == PlayerConnectionState.Disconnected && player.PlayerId == GameBootstrap.Instance.AuthService.PlayerId)
+                    {
+                        TryRegister();
+                    }
+                }
+                else if (player.State == PlayerConnectionState.Connected && player.ClientId != previousPlayers[i].ClientId)
+                {
+                    // 끊김과 재등록이 거의 동시에 처리되면 마지막 값만 온다. 돌아온 것을 놓치지 않게 알린다.
+                    PlayerChanged?.Invoke(PlayerEvent.Returned, player);
+                }
+            }
+
+            if (player.TeamIndex != previousTeam && player.TeamIndex != PlayerInfo.NoTeam)
             {
                 PlayerChanged?.Invoke(PlayerEvent.TeamAssigned, player);
             }
-        }
-
-        // 내 이전 연결이 끊긴 것으로 기록되면 지금 연결로 다시 등록한다.
-        if (player.State == PlayerConnectionState.Disconnected && player.PlayerId == GameBootstrap.Instance.AuthService.PlayerId)
-        {
-            TryRegister();
         }
     }
 
@@ -373,8 +394,10 @@ public class PlayerRegistry : NetworkBehaviour
     {
         int count = 0;
 
-        foreach (PlayerInfo player in _players)
+        for (int i = 0; i < Count; i++)
         {
+            PlayerInfo player = GetPlayer(i);
+
             if (player.TeamIndex == teamIndex && player.State != PlayerConnectionState.Left)
             {
                 count++;
@@ -386,9 +409,9 @@ public class PlayerRegistry : NetworkBehaviour
 
     private int FindIndex(FixedString64Bytes playerId)
     {
-        for (int i = 0; i < _players.Count; i++)
+        for (int i = 0; i < Count; i++)
         {
-            if (_players[i].PlayerId == playerId)
+            if (GetPlayer(i).PlayerId == playerId)
             {
                 return i;
             }
