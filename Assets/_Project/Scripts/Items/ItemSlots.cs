@@ -5,6 +5,7 @@ using UnityEngine.InputSystem;
 // 캐릭터가 가진 아이템 두 칸. 캐릭터의 소유자만 줍고 쓰며, 나머지는 동기화된 내용을 받는다.
 // 트리거를 받을 수 있게 Rigidbody가 있는 캐릭터 루트에 붙인다.
 [RequireComponent(typeof(Bat))]
+[RequireComponent(typeof(ItemThrower))]
 [RequireComponent(typeof(SelfItem))]
 public class ItemSlots : NetworkBehaviour
 {
@@ -24,6 +25,7 @@ public class ItemSlots : NetworkBehaviour
     private readonly NetworkVariable<ItemSlot> _secondSlot = new NetworkVariable<ItemSlot>(writePerm: NetworkVariableWritePermission.Owner);
 
     private Bat _bat;
+    private ItemThrower _itemThrower;
     private SelfItem _selfItem;
     private ItemPickup _pendingPickup;
     private float _pickupRetryTime;
@@ -43,6 +45,7 @@ public class ItemSlots : NetworkBehaviour
     private void Awake()
     {
         _bat = GetComponent<Bat>();
+        _itemThrower = GetComponent<ItemThrower>();
         _selfItem = GetComponent<SelfItem>();
     }
 
@@ -259,6 +262,8 @@ public class ItemSlots : NetworkBehaviour
         {
             case ItemUseType.Swing:
                 return _bat.TrySwing(data);
+            case ItemUseType.Throw:
+                return _itemThrower.TryThrow(data);
             default:
                 Debug.LogWarning($"[ItemSlots] 아직 만들지 않은 사용 방식입니다: {data.UseType}");
                 return false;
