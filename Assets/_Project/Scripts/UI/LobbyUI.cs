@@ -1,7 +1,6 @@
 using System;
 using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 // 로비 화면. 받은 값을 보여 주고 버튼이 눌렸다고 알린다. 방에 들어가거나 매칭하는 일은 직접 하지 않는다.
@@ -191,8 +190,6 @@ public class LobbyUI : MonoBehaviour
 
     private void OnRoomListClicked()
     {
-        // 누른 버튼이 선택된 채로 남으면, 방 목록이 위에 떠 있어도 Enter 키로 다시 눌린다.
-        EventSystem.current.SetSelectedGameObject(null);
         RoomListClicked?.Invoke();
     }
 
@@ -203,7 +200,7 @@ public class LobbyUI : MonoBehaviour
 
     private void SubmitJoinCode()
     {
-        // 입력하는 동안 파티가 없어져 칸이 꺼질 때도 Enter가 들어올 수 있다.
+        // 칸을 꺼도 TMP가 다음 프레임에 다시 입력 상태로 만들 수 있어, 그때 들어온 Enter를 여기서 막는다.
         if (!_joinButton.interactable)
         {
             return;
