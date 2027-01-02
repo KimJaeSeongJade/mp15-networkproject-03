@@ -255,7 +255,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineDeoccluder
   CollideAgainst:
     serializedVersion: 2
-    m_Bits: 64
+    m_Bits: 128
   IgnoreTag: 
   TransparentLayers:
     serializedVersion: 2
