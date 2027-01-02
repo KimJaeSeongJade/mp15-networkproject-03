@@ -15,5 +15,6 @@ MonoBehaviour:
   _range: 1.2
   _angle: 60
   _strength: 3.5
-  _hitDelaySeconds: 0.15
+  _hitDelaySeconds: 0.2
   _cooldownSeconds: 1
+  _moveStopSeconds: 0.6

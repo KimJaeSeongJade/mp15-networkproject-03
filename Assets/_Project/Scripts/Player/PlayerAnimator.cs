@@ -7,6 +7,7 @@ public class PlayerAnimator : MonoBehaviour
     private static readonly int SpeedHash = Animator.StringToHash("Speed");
     private static readonly int VerticalSpeedHash = Animator.StringToHash("VerticalSpeed");
     private static readonly int IsGroundedHash = Animator.StringToHash("IsGrounded");
+    private static readonly int KickHash = Animator.StringToHash("Kick");
 
     [SerializeField] private Animator _animator;
     [Header("대기와 달리기가 섞이며 바뀌는 시간(초)")]
@@ -29,6 +30,11 @@ public class PlayerAnimator : MonoBehaviour
     public void SetAnimator(Animator animator)
     {
         _animator = animator;
+    }
+
+    public void PlayKick()
+    {
+        _animator.SetTrigger(KickHash);
     }
 
     private void UpdateMoveAnimation()
