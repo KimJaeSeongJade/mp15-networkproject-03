@@ -136,9 +136,9 @@ BlendTree:
     m_Mirror: 0
   - serializedVersion: 2
     m_Motion: {fileID: 6199991151826931691, guid: 34508d88ce3c01e459e63c8634ea0d15, type: 3}
-    m_Threshold: 5
+    m_Threshold: 5.6
     m_Position: {x: 0, y: 0}
-    m_TimeScale: 1.06
+    m_TimeScale: 1.19
     m_CycleOffset: 0
     m_DirectBlendParameter: Blend
     m_Mirror: 0

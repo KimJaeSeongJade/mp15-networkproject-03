@@ -250,9 +250,10 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   _moveAction: {fileID: 8569346895693552207, guid: 6bcb4f3849a726049b9fd6c917fa9e7b, type: 3}
   _jumpInput: {fileID: 7551920607113921719, guid: 6bcb4f3849a726049b9fd6c917fa9e7b, type: 3}
-  _moveSpeed: 5
+  _moveSpeed: 5.6
   _accelerationTime: 0.25
-  _jumpSpeed: 5
+  _jumpSpeed: 8
+  _gravity: 21
   _groundLayer:
     serializedVersion: 2
     m_Bits: 128
@@ -303,7 +304,7 @@ Rigidbody:
     m_Bits: 0
   m_ImplicitCom: 1
   m_ImplicitTensor: 1
-  m_UseGravity: 1
+  m_UseGravity: 0
   m_IsKinematic: 0
   m_Interpolate: 0
   m_Constraints: 112
