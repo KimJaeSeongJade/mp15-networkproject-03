@@ -53,6 +53,12 @@ public class DevConnection : MonoBehaviour
         ConnectAsync(0f, token => JoinRoomAsync(code, token)).Forget();
     }
 
+    // 연결이 끊기거나 강제 종료된 뒤 같은 세션으로 돌아간다.
+    public void Reconnect()
+    {
+        ConnectAsync(0f, ReconnectAsync).Forget();
+    }
+
     // 접속 요청에서 진행 중인 단계를 취소한다.
     public void Cancel()
     {
@@ -124,9 +130,15 @@ public class DevConnection : MonoBehaviour
         }
     }
 
-    private UniTask EnterDevelopmentSessionAsync(CancellationToken cancellationToken)
+    // 강제 종료된 뒤 다시 켰을 수 있으므로, 돌아갈 세션이 있으면 그곳으로 간다. 새로 들어가려면 먼저 나가기로 포기한다.
+    private async UniTask EnterDevelopmentSessionAsync(CancellationToken cancellationToken)
     {
-        return GameBootstrap.Instance.SessionManager.CreateOrJoinAsync(GetSessionId(), _maxPlayers, cancellationToken);
+        SessionManager sessionManager = GameBootstrap.Instance.SessionManager;
+
+        if (!await sessionManager.ReconnectAsync(cancellationToken))
+        {
+            await sessionManager.CreateOrJoinAsync(GetSessionId(), _maxPlayers, cancellationToken);
+        }
     }
 
     private async UniTask CreateRoomAsync(CancellationToken cancellationToken)
@@ -154,6 +166,14 @@ public class DevConnection : MonoBehaviour
         else if (result == JoinByCodeResult.RoomFull)
         {
             ErrorMessage = "방이 꽉 찼습니다.";
+        }
+    }
+
+    private async UniTask ReconnectAsync(CancellationToken cancellationToken)
+    {
+        if (!await GameBootstrap.Instance.SessionManager.ReconnectAsync(cancellationToken))
+        {
+            ErrorMessage = "돌아갈 세션이 없습니다.";
         }
     }
 

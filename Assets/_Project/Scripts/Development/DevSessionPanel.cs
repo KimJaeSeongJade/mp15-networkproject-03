@@ -18,6 +18,7 @@ public class DevSessionPanel : MonoBehaviour
     // F1~F12는 UI 시험용 화면이 쓰고 있어 겹치지 않는 글자 키를 쓴다.
     private const Key CreateRoomKey = Key.M;
     private const Key JoinRoomKey = Key.J;
+    private const Key ReconnectKey = Key.K;
 
     private static readonly Rect PanelArea = new(10f, 10f, 420f, 460f);
 
@@ -86,7 +87,7 @@ public class DevSessionPanel : MonoBehaviour
 
         if (_connection != null)
         {
-            GUILayout.Label($"[{CreateRoomKey}] 방 만들기(코드 복사)   [{JoinRoomKey}] 복사한 코드로 입장");
+            GUILayout.Label($"[{CreateRoomKey}] 방 만들기(코드 복사)   [{JoinRoomKey}] 복사한 코드로 입장   [{ReconnectKey}] 재접속");
         }
 
         GUILayout.EndArea();
@@ -115,6 +116,12 @@ public class DevSessionPanel : MonoBehaviour
         {
             _errorMessage = null;
             _connection.JoinRoom(GUIUtility.systemCopyBuffer);
+        }
+
+        if (keyboard[ReconnectKey].wasPressedThisFrame && !IsBusy)
+        {
+            _errorMessage = null;
+            _connection.Reconnect();
         }
 
         if (keyboard[LeaveKey].wasPressedThisFrame)
