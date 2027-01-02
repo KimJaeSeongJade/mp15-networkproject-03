@@ -136,7 +136,7 @@ Assets/StreamingAssets.meta
 | 참여 조건 | 1명도 캐릭터를 만들고 시험할 수 있다 | 완성된 2인 1팀 |
 
 - `DevelopmentNetworkRoot`는 개발과 시험에만 쓴다. Editor와 Development 빌드에서만 동작하고, 배포용 빌드에서는 접속하지 않는다.
-- **`DevelopmentNetworkRoot`를 지운다고 정식 게임 흐름이 시작되지는 않는다.** 정식 게임은 `NetworkBootstrap`을 놓고, `LoginUI`, `PartyUI`, `MatchingUI`, `LobbyUI`와 각 게임 단계가 `IAuthService`, `SessionManager`, `GameFlowManager`를 쓰도록 담당자가 따로 구현한다. 참가코드 입장처럼 아직 없는 기능은 해당 Issue에서 추가한다.
+- **`DevelopmentNetworkRoot`를 지운다고 정식 게임 흐름이 시작되지는 않는다.** 정식 게임은 `NetworkBootstrap`을 놓고, `LoginUI`, `PartyUI`, `MatchingUI`, `LobbyUI`와 각 게임 단계가 `IAuthService`, `SessionManager`, `GameFlowManager`를 쓰도록 담당자가 따로 구현한다. 아직 없는 기능은 해당 Issue에서 추가한다.
 - **게임플레이 코드에서 `Scripts/Development/`의 클래스(`DevConnection`, `DevPlayerSpawner`, `DevSessionPanel`)를 쓰지 않는다.** 정식 게임에는 없는 클래스다. 접속 상태는 `GameBootstrap.Instance.SessionManager`에서 읽는다.
 - 플레이어, 팀, 짝 정보는 #50에서 공통으로 제공할 예정이다. 그전에 기능마다 따로 만들지 않는다.
 
@@ -167,6 +167,10 @@ Assets/StreamingAssets.meta
 | `F7` | 진행 중인 로그인이나 접속을 취소한다 |
 | `F8` | 접속한다. 필요하면 로그인부터 한다 |
 | `F9` | 세션에서 나간다 |
+| `M` | 정식 게임과 같은 8명 공개 방을 만들고 조인코드를 클립보드에 복사한다 |
+| `J` | 클립보드의 조인코드로 방에 들어간다 |
+
+`M`과 `J`는 세션에서 나온 상태에서만 동작한다. 자동 접속이 켜져 있으면 `F9`로 먼저 나간다. `Session Key`와 `Max Players`는 이 방에 쓰이지 않는다.
 
 단축키는 지금 선택된 창에만 전달된다.
 
@@ -174,6 +178,8 @@ Assets/StreamingAssets.meta
 1. **Window → Multiplayer → Multiplayer Play Mode**에서 `Player 2`~`Player 4`를 켠다.
 2. 메인 Editor에서 Play한다. 메인 Editor가 1번, `Player 2`가 2번 슬롯을 쓴다.
 3. 4명을 띄우면 메모리를 많이 쓴다. 느리면 2명으로 시험한다.
+
+**Inspector 값을 바꿨으면 Scene을 저장한 뒤 Play한다.** 저장하지 않은 변경은 메인 Editor에만 적용되고 `Player 2`~`Player 4`는 저장된 값으로 실행된다. 예를 들어 `Auto Connect`를 끄고 저장하지 않으면 `Player 2`는 그대로 자동 접속한다.
 
 Development 빌드를 함께 띄울 때는 실행 인자로 번호를 정한다. 예: `빌드이름.exe -name "Player 5"`
 

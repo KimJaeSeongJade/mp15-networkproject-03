@@ -1,4 +1,5 @@
 using System;
+using System.Text.RegularExpressions;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
@@ -9,6 +10,7 @@ using UnityEngine.SceneManagement;
 public class DevConnection : MonoBehaviour
 {
     private const string SessionKeyPrefix = "dev-";
+    private const string JoinCodePattern = "^[A-Za-z0-9]{6}$";
 
     // 거의 동시에 들어가면 SDK가 참가자 순서를 다르게 기억해, 한 명이 나갈 때 남은 사람도 끊길 수 있다.
     // 근본 해결이 아닌 임시 우회책이다.
@@ -37,7 +39,18 @@ public class DevConnection : MonoBehaviour
     // 필요하면 로그인부터 한 뒤 세션에 들어간다. 이미 접속 중이거나 접속되어 있으면 아무것도 하지 않는다.
     public void Connect()
     {
-        ConnectAsync(0f).Forget();
+        ConnectAsync(0f, EnterDevelopmentSessionAsync).Forget();
+    }
+
+    // 정식 게임과 같은 공개 방을 만든다. 같은 PC의 다른 플레이어가 바로 들어올 수 있게 조인코드를 클립보드에 복사한다.
+    public void CreateRoom()
+    {
+        ConnectAsync(0f, CreateRoomAsync).Forget();
+    }
+
+    public void JoinRoom(string code)
+    {
+        ConnectAsync(0f, token => JoinRoomAsync(code, token)).Forget();
     }
 
     // 접속 요청에서 진행 중인 단계를 취소한다.
@@ -68,7 +81,7 @@ public class DevConnection : MonoBehaviour
 
         if (_autoConnect)
         {
-            ConnectAsync((GameBootstrap.DevelopmentPlayerNumber - 1) * AutoConnectIntervalSeconds).Forget();
+            ConnectAsync((GameBootstrap.DevelopmentPlayerNumber - 1) * AutoConnectIntervalSeconds, EnterDevelopmentSessionAsync).Forget();
         }
     }
 
@@ -77,7 +90,7 @@ public class DevConnection : MonoBehaviour
         _requestCts?.Cancel();
     }
 
-    private async UniTaskVoid ConnectAsync(float delaySeconds)
+    private async UniTaskVoid ConnectAsync(float delaySeconds, Func<CancellationToken, UniTask> enterAsync)
     {
         GameBootstrap bootstrap = GameBootstrap.Instance;
 
@@ -95,7 +108,7 @@ public class DevConnection : MonoBehaviour
             await UniTask.Delay(TimeSpan.FromSeconds(delaySeconds), DelayType.UnscaledDeltaTime, cancellationToken: token);
             await bootstrap.InitializeAsync();
             await bootstrap.AuthService.SignInAsync(token);
-            await bootstrap.SessionManager.CreateOrJoinAsync(GetSessionId(), _maxPlayers, token);
+            await enterAsync(token);
         }
         catch (OperationCanceledException)
         {
@@ -108,6 +121,39 @@ public class DevConnection : MonoBehaviour
         {
             _requestCts.Dispose();
             _requestCts = null;
+        }
+    }
+
+    private UniTask EnterDevelopmentSessionAsync(CancellationToken cancellationToken)
+    {
+        return GameBootstrap.Instance.SessionManager.CreateOrJoinAsync(GetSessionId(), _maxPlayers, cancellationToken);
+    }
+
+    private async UniTask CreateRoomAsync(CancellationToken cancellationToken)
+    {
+        SessionManager sessionManager = GameBootstrap.Instance.SessionManager;
+        await sessionManager.CreateRoomAsync($"Player {GameBootstrap.DevelopmentPlayerNumber}", cancellationToken);
+        GUIUtility.systemCopyBuffer = sessionManager.CurrentSession.Code;
+    }
+
+    private async UniTask JoinRoomAsync(string code, CancellationToken cancellationToken)
+    {
+        // 클립보드에 있던 비밀번호나 다른 글이 서버로 전송되지 않게 한다.
+        if (!Regex.IsMatch(code.Trim(), JoinCodePattern))
+        {
+            ErrorMessage = "복사한 내용이 조인코드(영문과 숫자 6자리)가 아닙니다.";
+            return;
+        }
+
+        JoinByCodeResult result = await GameBootstrap.Instance.SessionManager.JoinByCodeAsync(code, cancellationToken);
+
+        if (result == JoinByCodeResult.InvalidCode)
+        {
+            ErrorMessage = "조인코드에 맞는 방이 없습니다.";
+        }
+        else if (result == JoinByCodeResult.RoomFull)
+        {
+            ErrorMessage = "방이 꽉 찼습니다.";
         }
     }
 
