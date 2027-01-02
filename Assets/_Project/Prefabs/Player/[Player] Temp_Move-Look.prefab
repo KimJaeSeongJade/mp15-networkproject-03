@@ -158,7 +158,9 @@ GameObject:
   - component: {fileID: 7229818612622907466}
   - component: {fileID: 4840253831675699987}
   - component: {fileID: 1322037792507274321}
-  m_Layer: 0
+  - component: {fileID: 1593553730648873892}
+  - component: {fileID: 1970593126098123128}
+  m_Layer: 6
   m_Name: '[Player] Temp_Move-Look'
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -439,6 +441,33 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 112
   m_CollisionDetection: 0
+--- !u!114 &1593553730648873892
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2786139454616240690}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b7ebdd8170bfb8346a6e1271e9be6b2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HitDetector
+--- !u!114 &1970593126098123128
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2786139454616240690}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c28042612ab9ec4c94b88da09d3e043, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BasicAttack
+  ShowTopMostFoldoutHeaderGroup: 1
+  _attackAction: {fileID: 7048310889810138377, guid: 6bcb4f3849a726049b9fd6c917fa9e7b, type: 3}
+  _data: {fileID: 11400000, guid: 7bdcebfc0ad74b5458ed49d20e76a1c5, type: 2}
 --- !u!1 &9014921497454669820
 GameObject:
   m_ObjectHideFlags: 0
