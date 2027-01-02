@@ -19,6 +19,8 @@ public class ItemData : ScriptableObject
     [Header("쓰는 방법")]
     [SerializeField] private ItemUseType _useType;
     [SerializeField] private ItemTrigger _trigger;
+    [Tooltip("던지면 나타나는 Prefab. 쓰는 방식이 Throw일 때만 넣는다")]
+    [SerializeField] private ThrownItem _thrownPrefab;
     [Tooltip("쓸 수 있는 횟수. 발동 방식이 Attack이나 Jump일 때 쓴다")]
     [Min(1)]
     [SerializeField] private int _useCount = 1;
@@ -47,6 +49,7 @@ public class ItemData : ScriptableObject
     public float SpawnWeight => _spawnWeight;
     public ItemUseType UseType => _useType;
     public ItemTrigger Trigger => _trigger;
+    public ThrownItem ThrownPrefab => _thrownPrefab;
     public int UseCount => _useCount;
     public float TotalUseSeconds => _totalUseSeconds;
     public float CooldownSeconds => _cooldownSeconds;
