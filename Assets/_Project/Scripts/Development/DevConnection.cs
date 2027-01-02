@@ -130,9 +130,15 @@ public class DevConnection : MonoBehaviour
         }
     }
 
-    private UniTask EnterDevelopmentSessionAsync(CancellationToken cancellationToken)
+    // 강제 종료된 뒤 다시 켰을 수 있으므로, 돌아갈 세션이 있으면 그곳으로 간다. 새로 들어가려면 먼저 나가기로 포기한다.
+    private async UniTask EnterDevelopmentSessionAsync(CancellationToken cancellationToken)
     {
-        return GameBootstrap.Instance.SessionManager.CreateOrJoinAsync(GetSessionId(), _maxPlayers, cancellationToken);
+        SessionManager sessionManager = GameBootstrap.Instance.SessionManager;
+
+        if (!await sessionManager.ReconnectAsync(cancellationToken))
+        {
+            await sessionManager.CreateOrJoinAsync(GetSessionId(), _maxPlayers, cancellationToken);
+        }
     }
 
     private async UniTask CreateRoomAsync(CancellationToken cancellationToken)
