@@ -27,7 +27,7 @@ public class RoomTeamRow : MonoBehaviour
     {
         foreach (TMP_Text nameText in _nameTexts)
         {
-            RoomUI.ShowAsTyped(nameText);
+            UIText.ShowAsTyped(nameText);
         }
     }
 

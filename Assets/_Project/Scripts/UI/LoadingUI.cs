@@ -5,6 +5,8 @@ using UnityEngine;
 // 경기가 시작되면 부르는 쪽이 이 오브젝트를 끈다.
 public class LoadingUI : MonoBehaviour
 {
+    public const int PlayersPerTeam = 2;
+
     private const string WaitingTitle = "경기 준비 중";
     private const string CountdownTitle = "곧 시작합니다";
     private const string CanceledTitle = "경기 시작이 취소되었습니다";
