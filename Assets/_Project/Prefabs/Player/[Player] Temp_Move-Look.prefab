@@ -155,6 +155,7 @@ GameObject:
   - component: {fileID: 4079730427003078734}
   - component: {fileID: 7229818612622907466}
   - component: {fileID: 7999695157798343740}
+  - component: {fileID: 8242502010748995866}
   m_Layer: 0
   m_Name: '[Player] Temp_Move-Look'
   m_TagString: Untagged
@@ -391,6 +392,20 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 128
   _ledgeDistance: 1.5
+--- !u!114 &8242502010748995866
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2786139454616240690}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 080ec8e7896fa4549931825041610d17, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerAnimator
+  _animator: {fileID: 8620709994271179380}
+  _speedDampTime: 0.08
 --- !u!1 &9014921497454669820
 GameObject:
   m_ObjectHideFlags: 0
@@ -527,6 +542,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 9110113019738867123, guid: 457bfc6320f707e40a84ea378cc3f353, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 1f08b89eef34cc54398a640d4e01e148, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -535,5 +554,10 @@ PrefabInstance:
 --- !u!4 &2396696497858828302 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2922188900691582921, guid: 457bfc6320f707e40a84ea378cc3f353, type: 3}
+  m_PrefabInstance: {fileID: 706912956260272071}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &8620709994271179380 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 9110113019738867123, guid: 457bfc6320f707e40a84ea378cc3f353, type: 3}
   m_PrefabInstance: {fileID: 706912956260272071}
   m_PrefabAsset: {fileID: 0}
