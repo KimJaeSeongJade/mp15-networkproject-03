@@ -3,12 +3,14 @@ using Unity.Netcode.Components;
 using UnityEngine;
 
 // 룸에서 내 팀이 정해지면 내 캐릭터를 팀 자리에 만들고, 맵 밖으로 떨어지면 그 자리로 되돌린다.
+// 판정 담당이면 룸의 레디 상태도 만든다.
 // 각자 자기 캐릭터만 다루므로 네트워크 오브젝트가 아니다. 결과 위치는 NetworkTransform이 알린다.
 public class RoomSpawner : MonoBehaviour
 {
     private const int SeatsPerTeam = 2;
 
     [SerializeField] private NetworkObject _playerPrefab;
+    [SerializeField] private ReadyState _readyStatePrefab;
     [Tooltip("1팀의 두 자리, 2팀의 두 자리 순서로 넣는다")]
     [SerializeField] private Transform[] _seats;
     [Tooltip("자리 바닥에서 캐릭터 기준점까지의 높이(m). 기준점이 발이면 0이다")]
@@ -24,6 +26,7 @@ public class RoomSpawner : MonoBehaviour
     {
         PlayerRegistry.PlayerChanged += OnPlayerChanged;
         // 경기를 마치고 돌아왔을 때처럼 팀이 이미 정해져 있으면 알림이 오지 않는다.
+        TrySpawnReadyState();
         TryPlacePlayer();
     }
 
@@ -43,7 +46,17 @@ public class RoomSpawner : MonoBehaviour
 
     private void OnPlayerChanged(PlayerEvent playerEvent, PlayerInfo player)
     {
+        TrySpawnReadyState();
         TryPlacePlayer();
+    }
+
+    // 레디 상태는 판정 담당이 하나만 만든다. 늦게 들어온 사람은 접속할 때 기존 것을 받는다.
+    private void TrySpawnReadyState()
+    {
+        if (ReadyState.Instance == null && PlayerRegistry.Instance != null && PlayerRegistry.Instance.HasAuthority)
+        {
+            Instantiate(_readyStatePrefab).NetworkObject.Spawn(destroyWithScene: true);
+        }
     }
 
     // 내 팀이 정해졌으면 자리에 세운다. 캐릭터가 이미 있으면 자리로 옮기기만 한다.
