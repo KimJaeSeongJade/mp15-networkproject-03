@@ -179,7 +179,7 @@ Camera:
     height: 1
   near clip plane: 0.3
   far clip plane: 1000
-  field of view: 60
+  field of view: 60.000004
   orthographic: 0
   orthographic size: 5
   m_Depth: -1
@@ -205,8 +205,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8374358}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1, z: -10}
+  m_LocalRotation: {x: 0.23938082, y: 0, z: 0, w: 0.97092575}
+  m_LocalPosition: {x: 0, y: 3.503529, z: -4.7685847}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -307,8 +307,28 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8460722702693420090, guid: b222946b09585c94a812154e90c1a534, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 401398952}
   m_SourcePrefab: {fileID: 100100000, guid: b222946b09585c94a812154e90c1a534, type: 3}
+--- !u!1 &401398951 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8460722702693420090, guid: b222946b09585c94a812154e90c1a534, type: 3}
+  m_PrefabInstance: {fileID: 401398950}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &401398952
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 401398951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a69b71330b28d42a6a4599bfbd7123cc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DevTeamAssigner
 --- !u!1001 &1053284668
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -395,7 +415,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f2f3952b365580448ad297018f26536f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoomTestStarter
-  _roomSpawner: {fileID: 1988823387}
 --- !u!4 &1395038812
 Transform:
   m_ObjectHideFlags: 0
@@ -595,17 +614,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f6247863a3f1b934ba6147b631dcd1a2, type: 3}
---- !u!114 &1988823387 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7323581990550418269, guid: f6247863a3f1b934ba6147b631dcd1a2, type: 3}
-  m_PrefabInstance: {fileID: 1988823386}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ac704955f028a464b99b5a71e46a0e3b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RoomSpawner
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
