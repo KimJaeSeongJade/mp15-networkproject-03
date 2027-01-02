@@ -179,6 +179,8 @@ Assets/StreamingAssets.meta
 2. 메인 Editor에서 Play한다. 메인 Editor가 1번, `Player 2`가 2번 슬롯을 쓴다.
 3. 4명을 띄우면 메모리를 많이 쓴다. 느리면 2명으로 시험한다.
 
+**Inspector 값을 바꿨으면 Scene을 저장한 뒤 Play한다.** 저장하지 않은 변경은 메인 Editor에만 적용되고 `Player 2`~`Player 4`는 저장된 값으로 실행된다. 예를 들어 `Auto Connect`를 끄고 저장하지 않으면 `Player 2`는 그대로 자동 접속한다.
+
 Development 빌드를 함께 띄울 때는 실행 인자로 번호를 정한다. 예: `빌드이름.exe -name "Player 5"`
 
 ### 여러 PC에서 함께
