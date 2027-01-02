@@ -25,6 +25,12 @@ public class PlayerAnimator : MonoBehaviour
         UpdateMoveAnimation();
     }
 
+    // 모델을 바꾸면 Animator도 바뀌므로 새 모델의 것을 받는다.
+    public void SetAnimator(Animator animator)
+    {
+        _animator = animator;
+    }
+
     private void UpdateMoveAnimation()
     {
         Vector3 velocity = _movement.SharedVelocity;

@@ -11,8 +11,6 @@ public class PlayerTestStarter : MonoBehaviour
     [SerializeField] private Vector3 _spawnPosition = new Vector3(0f, 1f, 0f);
     [Header("플레이어끼리 겹치지 않게 띄우는 간격(m)")]
     [SerializeField] private float _spawnSpacing = 2f;
-    [Header("움직이지 않는 시험용 짝. 혼자일 때만 쓴다. 비우거나 오브젝트를 끄면 사슬 없이 시작한다")]
-    [SerializeField] private Transform _chainTestPartner;
 
     private void OnEnable()
     {
@@ -38,14 +36,7 @@ public class PlayerTestStarter : MonoBehaviour
     private void ConnectTestChain(ulong clientId)
     {
         NetworkObject myPlayer = _networkManager.LocalClient.PlayerObject;
-        Transform partner = FindOtherPlayer(myPlayer);
-
-        if (partner == null && _chainTestPartner != null && _chainTestPartner.gameObject.activeInHierarchy)
-        {
-            partner = _chainTestPartner;
-        }
-
-        myPlayer.GetComponent<ChainConstraint>().SetPartner(partner);
+        myPlayer.GetComponent<ChainConstraint>().SetPartner(FindOtherPlayer(myPlayer));
     }
 
     // 2명 시험용이라 나 말고 처음 찾은 사람을 짝으로 본다. 정식 짝 정보가 나오면 바꾼다.

@@ -10,6 +10,9 @@ public class PlayerMovement : NetworkBehaviour
     [Header("정지 상태에서 최대 이동 속도까지 걸리는 시간(초)")]
     [SerializeField] private float _accelerationTime = 0.3f;
     [SerializeField] private float _jumpSpeed = 8f;
+    [Header("플레이어에게만 적용하는 중력(m/s²). Rigidbody의 Use Gravity는 끈다")]
+    [Min(0f)]
+    [SerializeField] private float _gravity = 21f;
     [SerializeField] private LayerMask _groundLayer;
     [SerializeField] private float _groundCheckDistance = 0.1f;
     [Header("걷고 서 있을 수 있는 최대 경사각(도). 더 가파르면 미끄러지고 이동과 점프를 할 수 없다")]
@@ -54,6 +57,9 @@ public class PlayerMovement : NetworkBehaviour
 
     // 넉백으로 밀려나는 중인지. 내 캐릭터에서만 맞는 값이다.
     public bool IsKnockedBack => Time.time < _knockbackEndTime;
+
+    // 공통 중력 대신 쓰는 이 캐릭터의 중력 가속도. 중력을 없애거나 계산할 때 이 값을 쓴다.
+    public Vector3 Gravity => Vector3.down * _gravity;
 
     private void Awake()
     {
@@ -105,6 +111,7 @@ public class PlayerMovement : NetworkBehaviour
         }
 
         JumpPlayer(canControl && !IsKnockedBack);
+        _rigidbody.AddForce(Gravity, ForceMode.Acceleration);
         ShareMoveState(canControl && !_isJumping);
     }
 
@@ -218,7 +225,7 @@ public class PlayerMovement : NetworkBehaviour
     // 마찰이 0이라 경사에서 미끄러진다. 중력 중 경사를 따라 내려가는 힘만 없애고 바닥을 누르는 힘은 남긴다.
     private void CancelSlopeGravity(Vector3 groundNormal)
     {
-        Vector3 slopeGravity = Vector3.ProjectOnPlane(Physics.gravity, groundNormal);
+        Vector3 slopeGravity = Vector3.ProjectOnPlane(Gravity, groundNormal);
         _rigidbody.AddForce(-slopeGravity, ForceMode.Acceleration);
     }
 

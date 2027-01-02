@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 120e294d73ec3014388a8866bf5278e4, type: 3}
+  m_Name: CharacterCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterCatalog
+  _characters:
+  - _displayName: BlackHacker
+    _model: {fileID: 2577857780278871411, guid: 457bfc6320f707e40a84ea378cc3f353, type: 3}
+  - _displayName: BlackAssassin
+    _model: {fileID: 7106276690524751736, guid: 9df0f0baa0602034396105dacfaacb94, type: 3}
+  - _displayName: BlueTactic
+    _model: {fileID: 8028854830418279309, guid: 27d0997490391b54e823d20ca21176b0, type: 3}
+  - _displayName: GreenEngineer
+    _model: {fileID: 842662451238399362, guid: 1cdbc988229fbbb4ab050d474f37bd4c, type: 3}
+  - _displayName: GreenGrand
+    _model: {fileID: 3711642865646917284, guid: f2142b171044c874d8589fa3aa439ef3, type: 3}
+  - _displayName: PinkFire
+    _model: {fileID: 6182940314041260847, guid: d1e6c7257a730a74da1edf60e6308197, type: 3}
+  - _displayName: PurpleHacker
+    _model: {fileID: 2295929930185035448, guid: e332346b0eab4e54d946b0132c57dfa7, type: 3}
+  - _displayName: RedBlade
+    _model: {fileID: 1145179326796453544, guid: 09323845748684348b381b7e088f0701, type: 3}
+  - _displayName: RedHorn
+    _model: {fileID: 9195465976597667400, guid: d3cffe6da75f4514083d5629f069da5c, type: 3}
+  - _displayName: YellowBolt
+    _model: {fileID: 760278002592388490, guid: f1035c02ba635dc43adaf92ee13d11a8, type: 3}
+  - _displayName: YellowThunder
+    _model: {fileID: 1012993274834510979, guid: f71fdc102e5bce14e8aac1f38e123152, type: 3}

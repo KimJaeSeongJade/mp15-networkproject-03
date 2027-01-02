@@ -188,7 +188,7 @@ public class ChainPull : NetworkBehaviour
         }
 
         _rigidbody.linearVelocity = climbDirection * _pullSpeed;
-        _rigidbody.AddForce(-Physics.gravity, ForceMode.Acceleration);
+        _rigidbody.AddForce(-_movement.Gravity, ForceMode.Acceleration);
     }
 
     // 짝이 땅끝에 서 있어도 올라설 수 있게 서로 통과시킨다. 겹친 채로 되돌리면 튕겨 나가므로 떨어진 뒤에 되돌린다.
