@@ -163,7 +163,7 @@ GameObject:
   - component: {fileID: 6929453909683155414}
   - component: {fileID: 4617055591285998297}
   m_Layer: 6
-  m_Name: '[Player] Temp_Move-Look'
+  m_Name: '[Player] Test_LineChain'
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
