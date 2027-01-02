@@ -35,7 +35,7 @@
 | Editor 자동화 | Unity CLI와 Unity 패키지 `com.unity.pipeline` `1.1.0` (버전 고정, 아래 참고) | 확정 |
 | 카메라 | Cinemachine `3.1.8` | 확정 |
 | 맵 시안 | ProBuilder `6.1.4` | 확정 |
-| UI 글자 | TextMeshPro. 기본 파일은 `Assets/TextMesh Pro/`에 있다. 다시 가져오거나 옮기지 않는다. 글꼴은 `Assets/_Project/Art/Fonts/`의 `UI_Body SDF`(본문, 기본값)와 `UI_Title SDF`(제목)를 쓴다. 자주 쓰는 한글 2,350자만 들어 있어 드문 글자는 보이지 않는다. 제목 글꼴에는 `·`, `…` 같은 기호가 없다 | 확정 |
+| UI 글자 | TextMeshPro. 기본 파일은 `Assets/TextMesh Pro/`에 있다. 다시 가져오거나 옮기지 않는다. 글꼴은 `Assets/_Project/Art/Fonts/`의 `UI_Body SDF`(본문, 기본값)와 `UI_Title SDF`(제목)를 쓴다. 자주 쓰는 한글 2,350자만 들어 있다. 없는 글자(드문 한글, 한자, 기호, 이모지)는 실행할 때 `UIFallbackFonts`가 Windows 글꼴로 보여 준다 | 확정 |
 | 레이어 | `Player`, `Ground`, `Item`, `CaptureZone` | 확정 |
 | 렌더 파이프라인 | URP | 확정 |
 
