@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -14,7 +13,6 @@ public class ThrownItem : NetworkBehaviour
     // 최대 8명이 모여 있고 한 명이 Collider를 여러 개 가져도 넉넉한 크기다.
     private const int MaxColliderCount = 32;
 
-    private readonly NetworkVariable<FixedString64Bytes> _throwerId = new(writePerm: NetworkVariableWritePermission.Owner);
     private readonly NetworkVariable<double> _explodeTime = new(writePerm: NetworkVariableWritePermission.Owner);
 
     [SerializeField] private ItemData _item;
@@ -35,11 +33,10 @@ public class ThrownItem : NetworkBehaviour
     private bool _hasExploded;
 
     // 만든 직후 던진 사람의 기기에서 한 번만 부른다. 여기서 모두의 화면에 나타난다.
-    public void Throw(FixedString64Bytes throwerId, Vector3 forward)
+    public void Throw(Vector3 forward)
     {
         // 룸에서 경기로 넘어갈 때처럼 씬이 바뀌면 함께 사라지게 한다.
         NetworkObject.Spawn(destroyWithScene: true);
-        _throwerId.Value = throwerId;
         _explodeTime.Value = NetworkManager.ServerTime.Time + _fuseSeconds;
 
         float angle = _throwAngle * Mathf.Deg2Rad;
@@ -54,24 +51,24 @@ public class ThrownItem : NetworkBehaviour
         }
 
         _hasExploded = true;
-        ExplodeRpc(transform.position, _throwerId.Value);
+        ExplodeRpc(transform.position);
         NetworkObject.Despawn();
     }
 
     // 화면마다 위치가 조금씩 다르므로, 움직임을 계산한 기기의 위치에서 터뜨린다.
     [Rpc(SendTo.Everyone)]
-    private void ExplodeRpc(Vector3 position, FixedString64Bytes throwerId)
+    private void ExplodeRpc(Vector3 position)
     {
         ShowExplosion(position);
 
         if (GameBootstrap.Instance.SessionManager.IsJudge)
         {
-            KnockBackPlayers(position, PlayerRegistry.Instance.GetPartner(throwerId));
+            KnockBackPlayers(position);
         }
     }
 
-    // 판정 담당만 부른다. 던진 사람도 밀리고 짝은 밀리지 않는다.
-    private void KnockBackPlayers(Vector3 position, PlayerInfo? partner)
+    // 판정 담당만 부른다. 범위 안이면 던진 사람과 짝도 밀린다.
+    private void KnockBackPlayers(Vector3 position)
     {
         Collider[] colliders = new Collider[MaxColliderCount];
         HashSet<PlayerKnockback> hitPlayers = new HashSet<PlayerKnockback>();
@@ -83,7 +80,7 @@ public class ThrownItem : NetworkBehaviour
 
             // HashSet이라 한 사람의 Collider가 여러 개 잡혀도 한 번만 민다.
             if (target == null || !target.TryGetComponent(out PlayerKnockback knockback)
-                || knockback.OwnerClientId == partner?.ClientId || !hitPlayers.Add(knockback))
+                || !hitPlayers.Add(knockback))
             {
                 continue;
             }

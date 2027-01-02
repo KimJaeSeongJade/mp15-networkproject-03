@@ -17,11 +17,10 @@ public class ItemThrower : NetworkBehaviour
         _rigidbody = GetComponent<Rigidbody>();
     }
 
-    // 캐릭터의 소유자만 부른다. 재사용 시간이 남았거나 참가자 목록에 아직 없으면 false다.
+    // 캐릭터의 소유자만 부른다. 재사용 시간이 남았으면 false다.
     public bool TryThrow(ItemData item)
     {
-        if (Time.time < _nextThrowTime || PlayerRegistry.Instance == null
-            || !PlayerRegistry.Instance.TryGetPlayerByClientId(OwnerClientId, out PlayerInfo thrower))
+        if (Time.time < _nextThrowTime)
         {
             return false;
         }
@@ -30,7 +29,7 @@ public class ItemThrower : NetworkBehaviour
 
         Vector3 position = _rigidbody.worldCenterOfMass + Vector3.up * _throwHeight;
         ThrownItem thrownItem = Instantiate(item.ThrownPrefab, position, transform.rotation);
-        thrownItem.Throw(thrower.PlayerId, transform.forward);
+        thrownItem.Throw(transform.forward);
         return true;
     }
 }
