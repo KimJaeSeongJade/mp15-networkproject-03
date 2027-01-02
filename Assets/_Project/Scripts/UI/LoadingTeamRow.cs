@@ -12,8 +12,8 @@ public class LoadingTeamRow : MonoBehaviour
     [SerializeField] private Color _completedColor = Color.green;
     [SerializeField] private Color _disconnectedColor = Color.red;
 
-    private readonly string[] _playerNames = new string[RoomUI.PlayersPerTeam];
-    private readonly LoadingPlayerState[] _states = new LoadingPlayerState[RoomUI.PlayersPerTeam];
+    private readonly string[] _playerNames = new string[LoadingUI.PlayersPerTeam];
+    private readonly LoadingPlayerState[] _states = new LoadingPlayerState[LoadingUI.PlayersPerTeam];
 
     public int PlayerCount { get; private set; }
     public int CompletedCount { get; private set; }
@@ -22,7 +22,7 @@ public class LoadingTeamRow : MonoBehaviour
     {
         foreach (TMP_Text nameText in _nameTexts)
         {
-            RoomUI.ShowAsTyped(nameText);
+            UIText.ShowAsTyped(nameText);
         }
 
         Refresh();

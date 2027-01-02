@@ -57,8 +57,8 @@ public class PopupUI : MonoBehaviour
         DontDestroyOnLoad(gameObject);
 
         // 내용에 닉네임이 들어갈 수 있다.
-        RoomUI.ShowAsTyped(_titleText);
-        RoomUI.ShowAsTyped(_messageText);
+        UIText.ShowAsTyped(_titleText);
+        UIText.ShowAsTyped(_messageText);
 
         _confirmButton.onClick.AddListener(OnConfirmClicked);
         _cancelButton.onClick.AddListener(OnCancelClicked);

@@ -82,8 +82,8 @@ public class RoomUI : MonoBehaviour
 
     private void Awake()
     {
-        ShowAsTyped(_roomNameText);
-        ShowAsTyped(_noticeText);
+        UIText.ShowAsTyped(_roomNameText);
+        UIText.ShowAsTyped(_noticeText);
 
         _copyButton.onClick.AddListener(OnCopyClicked);
         _leaveButton.onClick.AddListener(OnLeaveClicked);
@@ -145,13 +145,6 @@ public class RoomUI : MonoBehaviour
         {
             _teamRows[i].SetMyTeam(i == teamIndex);
         }
-    }
-
-    // 닉네임이 들어가는 글자에 쓴다. <size> 태그나 \n을 넣어도 글자 그대로 보이게 한다.
-    public static void ShowAsTyped(TMP_Text text)
-    {
-        text.richText = false;
-        text.parseCtrlCharacters = false;
     }
 
     // 호스트도 레디 인원에 포함한 값을 넣는다.

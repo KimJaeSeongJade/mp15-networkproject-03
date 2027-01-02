@@ -90,10 +90,10 @@ public class LoadingUITester : MonoBehaviour
 
     private void SetPlayers(string[] playerNames, int playerCount, int completedCount)
     {
-        for (int i = 0; i < TeamCount * RoomUI.PlayersPerTeam; i++)
+        for (int i = 0; i < TeamCount * LoadingUI.PlayersPerTeam; i++)
         {
-            int teamIndex = i / RoomUI.PlayersPerTeam;
-            int seatIndex = i % RoomUI.PlayersPerTeam;
+            int teamIndex = i / LoadingUI.PlayersPerTeam;
+            int seatIndex = i % LoadingUI.PlayersPerTeam;
 
             if (i >= playerCount)
             {
