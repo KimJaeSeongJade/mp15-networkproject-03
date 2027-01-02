@@ -49,7 +49,7 @@ public class ChainConstraint : NetworkBehaviour
     public bool IsPartnerHanging => IsTaut() && _movement.IsGrounded && !IsPullingEachOther()
         && _partnerMovement != null;
 
-    private void Awake()
+    protected virtual void Awake()
     {
         _rigidbody = GetComponent<Rigidbody>();
         _movement = GetComponent<PlayerMovement>();
@@ -76,7 +76,7 @@ public class ChainConstraint : NetworkBehaviour
             return;
         }
 
-        float distance = Vector3.Distance(transform.position, _partner.position);
+        float distance = GetChainDistance(transform.position);
         Gizmos.color = distance < CurrentLength ? Color.green : Color.red;
         Gizmos.DrawLine(transform.position, _partner.position);
     }
@@ -103,11 +103,28 @@ public class ChainConstraint : NetworkBehaviour
         _shortenedAmount.Value = 0f;
     }
 
+    // 사슬을 따라 잰 짝과의 거리(m). 여기서는 직선이며, 지형에 꺾이는 사슬은 아래 세 메서드를 바꿔 쓴다.
+    protected virtual float GetChainDistance(Vector3 myPosition)
+    {
+        return Vector3.Distance(myPosition, _partner.position);
+    }
+
+    // 내가 움직이면 사슬이 길어지는 방향
+    protected virtual Vector3 GetOutward(Vector3 myPosition)
+    {
+        return (myPosition - _partner.position).normalized;
+    }
+
+    // 짝이 움직이면 사슬이 길어지는 방향
+    protected virtual Vector3 GetPartnerOutward(Vector3 myPosition)
+    {
+        return (_partner.position - myPosition).normalized;
+    }
+
     private void ApplyChain()
     {
-        Vector3 partnerToMe = _rigidbody.position - _partner.position;
-        float distance = partnerToMe.magnitude;
-        Vector3 outward = partnerToMe.normalized;
+        float distance = GetChainDistance(_rigidbody.position);
+        Vector3 outward = GetOutward(_rigidbody.position);
 
         // 속도를 사슬 방향(멀어지면 +)과 옆 방향으로 나눈다.
         // 사슬은 멀어지는 것만 막는다. 옆 속도가 남아 있어야 매달렸을 때 중력을 받아 진자처럼 흔들린다.
@@ -151,8 +168,10 @@ public class ChainConstraint : NetworkBehaviour
             return 0f;
         }
 
-        Vector3 averageVelocity = (_movement.SharedVelocity + _partnerMovement.SharedVelocity) * 0.5f;
-        return Vector3.Dot(averageVelocity, outward);
+        // 사슬이 꺾이면 두 사람의 방향이 서로 반대가 아니므로 각자의 방향으로 잰다. 짝이 멀어지는 만큼 나는 끌려간다.
+        float myOutwardSpeed = Vector3.Dot(_movement.SharedVelocity, outward);
+        float partnerOutwardSpeed = Vector3.Dot(_partnerMovement.SharedVelocity, GetPartnerOutward(_rigidbody.position));
+        return (myOutwardSpeed - partnerOutwardSpeed) * 0.5f;
     }
 
     // 넘은 길이를 되돌릴 때 내가 맡는 몫(0~1)
@@ -176,7 +195,7 @@ public class ChainConstraint : NetworkBehaviour
     private bool IsTaut()
     {
         return _partner != null
-            && Vector3.Distance(transform.position, _partner.position) >= CurrentLength - TautTolerance;
+            && GetChainDistance(transform.position) >= CurrentLength - TautTolerance;
     }
 
     private float GetShortenedAmount()
