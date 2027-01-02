@@ -19,7 +19,7 @@ public class DevSessionPanel : MonoBehaviour
     private const Key CreateRoomKey = Key.M;
     private const Key JoinRoomKey = Key.J;
 
-    private static readonly Rect PanelArea = new(10f, 10f, 420f, 300f);
+    private static readonly Rect PanelArea = new(10f, 10f, 420f, 460f);
 
     // 이 패널만 따로 배치하면 둘 다 null이고 로그인만 할 수 있다.
     private DevConnection _connection;
@@ -135,6 +135,25 @@ public class DevSessionPanel : MonoBehaviour
             GUILayout.Label($"인원: {session.PlayerCount}/{session.MaxPlayers}   ClientId: {NetworkManager.Singleton.LocalClientId}");
             GUILayout.Label($"세션 ID: {session.Id}");
             GUILayout.Label($"방: {session.Name}   조인코드: {session.Code}");
+            GUILayout.Label($"판정 담당: {(sessionManager.IsJudge ? "나" : "다른 사람")}");
+            DrawPlayers(PlayerRegistry.Instance);
+        }
+    }
+
+    private static void DrawPlayers(PlayerRegistry registry)
+    {
+        if (registry == null)
+        {
+            GUILayout.Label("참가자 목록 없음");
+            return;
+        }
+
+        for (int i = 0; i < registry.Count; i++)
+        {
+            PlayerInfo player = registry.GetPlayer(i);
+            PlayerInfo? partner = registry.GetPartner(player.PlayerId);
+            string team = player.TeamIndex == PlayerInfo.NoTeam ? "없음" : (player.TeamIndex + 1).ToString();
+            GUILayout.Label($"{player.Name}({player.ClientId})   팀: {team}   짝: {(partner.HasValue ? partner.Value.Name.ToString() : "없음")}   {player.State}");
         }
     }
 

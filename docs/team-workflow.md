@@ -137,8 +137,40 @@ Assets/StreamingAssets.meta
 
 - `DevelopmentNetworkRoot`는 개발과 시험에만 쓴다. Editor와 Development 빌드에서만 동작하고, 배포용 빌드에서는 접속하지 않는다.
 - **`DevelopmentNetworkRoot`를 지운다고 정식 게임 흐름이 시작되지는 않는다.** 정식 게임은 `NetworkBootstrap`을 놓고, `LoginUI`, `PartyUI`, `MatchingUI`, `LobbyUI`와 각 게임 단계가 `IAuthService`, `SessionManager`, `GameFlowManager`를 쓰도록 담당자가 따로 구현한다. 아직 없는 기능은 해당 Issue에서 추가한다.
-- **게임플레이 코드에서 `Scripts/Development/`의 클래스(`DevConnection`, `DevPlayerSpawner`, `DevSessionPanel`)를 쓰지 않는다.** 정식 게임에는 없는 클래스다. 접속 상태는 `GameBootstrap.Instance.SessionManager`에서 읽는다.
-- 플레이어, 팀, 짝 정보는 #50에서 공통으로 제공할 예정이다. 그전에 기능마다 따로 만들지 않는다.
+- **게임플레이 코드에서 `Scripts/Development/`의 클래스(`DevConnection`, `DevPlayerSpawner`, `DevTeamAssigner`, `DevSessionPanel`)를 쓰지 않는다.** 정식 게임에는 없는 클래스다. 접속 상태는 `GameBootstrap.Instance.SessionManager`에서 읽는다.
+- 플레이어, 팀, 짝은 `PlayerRegistry`에서, 판정 담당인지는 `SessionManager.IsJudge`에서 읽는다. 기능마다 따로 만들지 않는다. 쓰는 방법은 아래 "플레이어·팀·판정 담당 읽기"에 있다.
+
+### 플레이어·팀·판정 담당 읽기
+`PlayerRegistry`는 세션에 들어온 사람과 팀의 목록이다. **판정 담당**(세션 오너) 한 명만 바꾸고, 바뀐 내용은 모두에게 복사된다. 그래서 어느 기기에서나 같은 목록을 읽는다.
+
+| 알고 싶은 것 | 코드 |
+|---|---|
+| 지금 목록 | `PlayerRegistry.Instance`의 `Count`, `GetPlayer(index)` |
+| 네트워크 번호로 찾기 | `TryGetPlayerByClientId(clientId, out player)`. 접속 중인 사람만 찾는다 |
+| 팀 번호 | `GetTeam(playerId)`. 0~3이고, 아직 없으면 `PlayerInfo.NoTeam`(-1) |
+| 짝 | `GetPartner(playerId)`. 없으면 `null`. 연결이 끊긴 짝도 나오므로 `State`를 확인한다 |
+| 내가 판정 담당인가 | `GameBootstrap.Instance.SessionManager.IsJudge` |
+| 바뀐 순간 | `PlayerRegistry.PlayerChanged`, `SessionManager.JudgeChanged` |
+
+- **`PlayerId`로 사람을 구분한다.** `ClientId`는 다시 들어오면 바뀐다.
+- **현재 값도 함께 읽는다.** 이벤트는 구독하기 전의 일을 다시 알려 주지 않는다. `OnEnable`에서 구독한 뒤 지금 목록을 읽고, `OnDisable`에서 구독을 끊는다.
+- **접속하기 전과 나간 뒤에는 `Instance`가 `null`이다.**
+- `Count`에는 끊기거나 나간 사람도 들어 있다. 지금 있는 사람만 셀 때는 `State`가 `Connected`인지 확인한다.
+
+| `State` | 뜻 | 팀 자리 |
+|---|---|---|
+| `Connected` | 접속 중 | 차지한다 |
+| `Disconnected` | 연결이 끊겼다. 직접 나갔다는 알림을 받지 못한 경우도 포함한다 | 지킨다. 같은 계정으로 돌아오면 같은 팀이다 |
+| `Left` | 직접 나갔다 | 비운다 |
+
+**판정 담당 코드**
+- 점령, 승패처럼 한 곳에서만 계산할 것은 `IsJudge`가 `true`일 때만 실행한다.
+- 판정 담당은 경기 중에 바뀔 수 있다. 시작할 때 한 번만 확인하지 말고, 실행할 때마다 `IsJudge`를 보거나 `JudgeChanged`를 받는다.
+- 이어받는 사람에게 필요한 값은 네트워크로 공유되는 곳에 둔다. 내 기기의 변수에만 있으면 판정 담당이 바뀔 때 사라진다.
+- 판정 담당이 강제 종료되면 시험에서는 약 11초 뒤에 다음 사람이 이어받았다. 그동안은 판정 담당이 없다.
+- 팀은 판정 담당이 `AssignTeam(playerId, teamIndex)`으로 정한다. 한 팀은 2명까지이고, 정한 팀은 바꿀 수 없다.
+
+`DevelopmentNetworkRoot`에서는 `DevTeamAssigner`가 들어온 순서대로 2명씩 묶는다. **개발용 규칙이다.** 정식 게임의 팀은 해당 기능에서 `AssignTeam`으로 정한다. 상태 패널에는 팀이 1번부터 표시된다(코드의 0번이 1팀).
 
 ### 내 Test Scene에 놓기
 1. Test Scene에 `NetworkManager`나 `GameBootstrap`이 이미 있으면 지운다.

@@ -18,6 +18,9 @@ public class GameBootstrap : MonoBehaviour
     [Tooltip("로그인, 로비로 이어지는 정식 게임 흐름을 시작한다. 개인 시험 씬에서는 끈다.")]
     [SerializeField] private bool _startGameFlow = true;
 
+    [Tooltip("세션의 첫 판정 담당이 만드는 참가자 목록")]
+    [SerializeField] private PlayerRegistry _playerRegistryPrefab;
+
     public static GameBootstrap Instance { get; private set; }
 
     // 개발용 플레이어 번호. 로그인 프로필과 같은 실행 이름의 끝 숫자이고, 숫자가 없으면 1이다.
@@ -67,6 +70,8 @@ public class GameBootstrap : MonoBehaviour
 
         AuthService = new AnonymousAuthService();
         SessionManager = new SessionManager();
+        SessionManager.StateChanged += OnSessionStateChanged;
+        SessionManager.JudgeChanged += OnJudgeChanged;
 
         if (_startGameFlow)
         {
@@ -97,6 +102,24 @@ public class GameBootstrap : MonoBehaviour
         SessionManager?.Dispose();
         AuthService?.Dispose();
         Instance = null;
+    }
+
+    // 참가자 목록은 세션에 들어온 순간에만 만든다. 늦게 들어온 사람은 접속이 끝나기 전에 기존 목록을 받는다.
+    private void OnSessionStateChanged(SessionConnectionState state)
+    {
+        if (state == SessionConnectionState.Connected && SessionManager.IsJudge && PlayerRegistry.Instance == null)
+        {
+            Instantiate(_playerRegistryPrefab).NetworkObject.Spawn();
+        }
+    }
+
+    // 이어받았는데 목록이 없으면 팀 정보를 잃은 것이다. 빈 목록으로 덮지 않고 알린다.
+    private void OnJudgeChanged(bool isJudge)
+    {
+        if (isJudge && PlayerRegistry.Instance == null)
+        {
+            Debug.LogError("판정 담당을 이어받았지만 PlayerRegistry가 없습니다. 팀 정보가 이어지지 않았습니다.", this);
+        }
     }
 
     // 한 PC에서 띄운 사람을 구분하는 이름. 사람마다 다른 계정이 되도록 프로필을 나누는 데 쓴다.
