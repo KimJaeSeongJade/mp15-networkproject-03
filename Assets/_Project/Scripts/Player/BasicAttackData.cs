@@ -24,10 +24,14 @@ public class BasicAttackData : ScriptableObject
     [Tooltip("다시 쓰기까지의 시간(초). 타격 시점보다 길게 둔다")]
     [Min(0f)]
     [SerializeField] private float _cooldownSeconds = 1f;
+    [Tooltip("차는 동안 땅에서 이동과 점프를 막는 시간(초). 애니메이션에서 발이 바닥에 돌아오는 순간에 맞춘다")]
+    [Min(0f)]
+    [SerializeField] private float _moveStopSeconds = 0.6f;
 
     public float Range => _range;
     public float Angle => _angle;
     public float Strength => _strength;
     public float HitDelaySeconds => _hitDelaySeconds;
     public float CooldownSeconds => _cooldownSeconds;
+    public float MoveStopSeconds => _moveStopSeconds;
 }

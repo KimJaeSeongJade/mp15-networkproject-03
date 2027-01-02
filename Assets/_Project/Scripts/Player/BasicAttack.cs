@@ -15,6 +15,7 @@ public class BasicAttack : NetworkBehaviour
 
     private HitDetector _hitDetector;
     private PlayerMovement _movement;
+    private PlayerAnimator _playerAnimator;
     private ChainConstraint _chain;
     private ChainPull _chainPull;
 
@@ -32,6 +33,7 @@ public class BasicAttack : NetworkBehaviour
     {
         _hitDetector = GetComponent<HitDetector>();
         _movement = GetComponent<PlayerMovement>();
+        _playerAnimator = GetComponent<PlayerAnimator>();
         _chain = GetComponent<ChainConstraint>();
         _chainPull = GetComponent<ChainPull>();
         _itemSlots = GetComponent<ItemSlots>();
@@ -81,6 +83,17 @@ public class BasicAttack : NetworkBehaviour
         _nextAttackTime = Time.time + _data.CooldownSeconds;
         _hitTime = Time.time + _data.HitDelaySeconds;
         _isHitPending = true;
+
+        _movement.StopMove(_data.MoveStopSeconds);
+        _playerAnimator.PlayKick();
+        PlayKickRpc();
+    }
+
+    // 다른 화면에서는 동작만 재생한다. 판정은 때린 사람의 기기에서만 한다.
+    [Rpc(SendTo.NotOwner)]
+    private void PlayKickRpc()
+    {
+        _playerAnimator.PlayKick();
     }
 
     private bool CanAttack()

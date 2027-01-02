@@ -42,6 +42,7 @@ public class PlayerMovement : NetworkBehaviour
     private bool _isBeingPulled;
     private float _knockbackEndTime;
     private float _knockbackDeceleration;
+    private float _moveStopEndTime;
 
     // 사슬 계산에 쓰도록 짝에게도 알려 주는 상태다. 소유자만 쓰고 모두가 읽는다.
     private readonly NetworkVariable<bool> _isGrounded = new NetworkVariable<bool>(
@@ -87,6 +88,7 @@ public class PlayerMovement : NetworkBehaviour
         _isJumpRequested = false;
         _isJumping = false;
         _knockbackEndTime = 0f;
+        _moveStopEndTime = 0f;
     }
 
     private void FixedUpdate()
@@ -119,6 +121,12 @@ public class PlayerMovement : NetworkBehaviour
     public void SetMoveLocked(bool isLocked)
     {
         _isMoveLocked = isLocked;
+    }
+
+    // 발차기처럼 정해진 시간만 이동과 점프를 막는다. SetMoveLocked는 끌어올리기가 매 프레임 덮어쓰므로 함께 쓰지 않는다.
+    public void StopMove(float seconds)
+    {
+        _moveStopEndTime = Time.time + seconds;
     }
 
     // 짝에게 끌어올려지는 동안에는 발끝이 모서리에 스쳐도 공중으로 본다. 땅으로 보면 다 올라서기 전에 끝나 미끄러진다.
@@ -232,13 +240,18 @@ public class PlayerMovement : NetworkBehaviour
     // 입력 콜백은 키가 바뀔 때만 온다. 키를 누른 채 시점을 돌려도 따라가도록 물리 프레임마다 계산한다.
     private Vector3 GetMoveDirection()
     {
-        if (_isMoveLocked)
+        if (IsMoveBlocked())
         {
             return Vector3.zero;
         }
 
         Quaternion cameraYaw = Quaternion.Euler(0f, _cameraTransform.eulerAngles.y, 0f);
         return cameraYaw * new Vector3(_moveInput.x, 0f, _moveInput.y);
+    }
+
+    private bool IsMoveBlocked()
+    {
+        return _isMoveLocked || Time.time < _moveStopEndTime;
     }
 
     // 공중에서는 회전하지 않는다. 서서히 돌리면 도는 중에 점프했을 때 뒤를 본 채 날아가므로 바로 돌린다.
@@ -268,7 +281,7 @@ public class PlayerMovement : NetworkBehaviour
         // 공중에서 누른 입력은 버린다. 남겨 두면 착지하는 순간 저절로 점프한다.
         _isJumpRequested = false;
 
-        if (!canJump || _isMoveLocked)
+        if (!canJump || IsMoveBlocked())
         {
             return;
         }
