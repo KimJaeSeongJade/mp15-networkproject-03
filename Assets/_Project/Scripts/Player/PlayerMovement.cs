@@ -26,6 +26,9 @@ public class PlayerMovement : NetworkBehaviour
     // 바닥에서 멀어지는 속도(m/s)가 이 값 이하면 점프 상승이 끝난 것으로 본다.
     private const float JumpEndSpeed = 0.1f;
 
+    // 넉백 중에 남는 이동 입력의 비율. 버티는 느낌만 주고 넉백을 지우지는 못하게 한다.
+    private const float KnockbackInputRatio = 0.2f;
+
     private Rigidbody _rigidbody;
     private CapsuleCollider _capsuleCollider;
     private Transform _cameraTransform;
@@ -34,6 +37,8 @@ public class PlayerMovement : NetworkBehaviour
     private bool _isJumping;
     private bool _isMoveLocked;
     private bool _isBeingPulled;
+    private float _knockbackEndTime;
+    private float _knockbackDeceleration;
 
     // 사슬 계산에 쓰도록 짝에게도 알려 주는 상태다. 소유자만 쓰고 모두가 읽는다.
     private readonly NetworkVariable<bool> _isGrounded = new NetworkVariable<bool>(
@@ -44,8 +49,11 @@ public class PlayerMovement : NetworkBehaviour
     // 땅에 서서 버틸 수 있는 상태인지. 점프로 올라가는 중이면 false다.
     public bool IsGrounded => _isGrounded.Value;
 
-    // 땅에서는 입력으로 가려는 속도, 공중에서는 실제 속도다.
+    // 땅에서는 입력으로 가려는 속도, 공중이나 넉백 중에는 실제 속도다.
     public Vector3 SharedVelocity => _sharedVelocity.Value;
+
+    // 넉백으로 밀려나는 중인지. 내 캐릭터에서만 맞는 값이다.
+    public bool IsKnockedBack => Time.time < _knockbackEndTime;
 
     private void Awake()
     {
@@ -72,6 +80,7 @@ public class PlayerMovement : NetworkBehaviour
         _moveInput = Vector2.zero;
         _isJumpRequested = false;
         _isJumping = false;
+        _knockbackEndTime = 0f;
     }
 
     private void FixedUpdate()
@@ -95,7 +104,7 @@ public class PlayerMovement : NetworkBehaviour
             CancelSlopeGravity(groundNormal);
         }
 
-        JumpPlayer(canControl);
+        JumpPlayer(canControl && !IsKnockedBack);
         ShareMoveState(canControl && !_isJumping);
     }
 
@@ -109,6 +118,17 @@ public class PlayerMovement : NetworkBehaviour
     public void SetBeingPulled(bool isBeingPulled)
     {
         _isBeingPulled = isBeingPulled;
+    }
+
+    // 하던 움직임에 더하지 않고 바꾼다. 달리던 방향과 상관없이 같은 세기면 같은 만큼 밀린다.
+    public void StartKnockback(Vector3 velocity, float seconds)
+    {
+        _rigidbody.linearVelocity = velocity;
+        _knockbackDeceleration = velocity.magnitude / seconds;
+        _knockbackEndTime = Time.time + seconds;
+
+        // 위로 뜨는 속도가 땅 이동 처리에 지워지지 않게 점프로 본다. 뜨지 않는 넉백이면 UpdateJumpState가 바로 끝낸다.
+        _isJumping = true;
     }
 
     // 액션은 모든 플레이어가 공유하는 에셋이다. 다른 캐릭터가 사라질 때 내 입력까지 꺼지지 않도록 OnNetworkDespawn에서 Disable하지 않는다.
@@ -152,7 +172,9 @@ public class PlayerMovement : NetworkBehaviour
         }
 
         Vector3 currentVelocity = _rigidbody.linearVelocity;
-        Vector3 slopeVelocity = GetSlopeVelocity(currentVelocity, moveDirection, groundNormal);
+        Vector3 slopeVelocity = IsKnockedBack
+            ? GetKnockbackVelocity(currentVelocity, moveDirection, groundNormal)
+            : GetSlopeVelocity(currentVelocity, moveDirection, groundNormal);
         Vector3 landingVelocity = GetLandingVelocity(currentVelocity, groundNormal);
         _rigidbody.linearVelocity = slopeVelocity + landingVelocity;
     }
@@ -173,6 +195,17 @@ public class PlayerMovement : NetworkBehaviour
         return Vector3.MoveTowards(currentSlopeVelocity,
             slopeDirection * targetSpeed,
             maxSpeedChange);
+    }
+
+    // 넉백이 끝날 때 멈추도록 서서히 줄인다. 키를 누르고 있으면 약해진 입력 속도까지만 따라간다.
+    private Vector3 GetKnockbackVelocity(Vector3 currentVelocity, Vector3 moveDirection, Vector3 groundNormal)
+    {
+        Vector3 currentSlopeVelocity = Vector3.ProjectOnPlane(currentVelocity, groundNormal);
+        Vector3 inputVelocity = Vector3.ProjectOnPlane(moveDirection, groundNormal) * _moveSpeed;
+
+        return Vector3.MoveTowards(currentSlopeVelocity,
+            inputVelocity * KnockbackInputRatio,
+            _knockbackDeceleration * Time.fixedDeltaTime);
     }
 
     // 바닥으로 내려가는 속도만 남긴다. 바닥에서 멀어지는 속도가 남으면 경사 끝에서 튀어 오른다.
@@ -240,10 +273,12 @@ public class PlayerMovement : NetworkBehaviour
     }
 
     // 땅에서 실제 속도를 알리면 사슬에 막혀 느려진 값이 다시 평균에 들어가 점점 멈춘다. 그래서 가려는 속도를 알린다.
+    // 넉백은 입력과 상관없이 밀리므로 실제 속도를 알려야 짝이 함께 끌려온다.
     private void ShareMoveState(bool isGrounded)
     {
         _isGrounded.Value = isGrounded;
-        _sharedVelocity.Value = isGrounded ? GetMoveDirection() * _moveSpeed : _rigidbody.linearVelocity;
+        bool isMovingByInput = isGrounded && !IsKnockedBack;
+        _sharedVelocity.Value = isMovingByInput ? GetMoveDirection() * _moveSpeed : _rigidbody.linearVelocity;
     }
 
     // 설 수 있는 바닥이면 true와 바닥의 기울기(법선)를 돌려준다.

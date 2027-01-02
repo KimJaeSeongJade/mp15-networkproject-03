@@ -138,7 +138,8 @@ public class ChainPull : NetworkBehaviour
 
     private bool CanPull()
     {
-        if (!_movement.IsGrounded)
+        // 넉백되면 땅에 있어도 끌어올리기를 멈춘다.
+        if (!_movement.IsGrounded || _movement.IsKnockedBack)
         {
             return false;
         }

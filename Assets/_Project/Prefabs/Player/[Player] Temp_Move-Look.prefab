@@ -147,6 +147,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6753481120170661719}
   - component: {fileID: -3358687532935757379}
+  - component: {fileID: -8782677586324921948}
   - component: {fileID: 5380704442741614922}
   - component: {fileID: 7571374697842899374}
   - component: {fileID: 4840253831675699987}
@@ -207,6 +208,20 @@ MonoBehaviour:
   AutoObjectParentSync: 1
   SyncOwnerTransformWhenParented: 1
   AllowOwnerToParent: 0
+--- !u!114 &-8782677586324921948
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2786139454616240690}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46b90615bd6fe8f4faa221bb952ebbfb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerKnockback
+  ShowTopMostFoldoutHeaderGroup: 1
+  _knockbackSeconds: 0.5
 --- !u!114 &5380704442741614922
 MonoBehaviour:
   m_ObjectHideFlags: 0
