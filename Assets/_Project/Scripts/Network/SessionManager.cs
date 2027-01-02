@@ -12,6 +12,8 @@ public class SessionManager : IDisposable
     // 이 시간이 지나면 SDK에 취소를 요청한다. SDK가 정리를 마쳐야 끝나므로 실제로는 더 걸릴 수 있다.
     private static readonly TimeSpan ConnectTimeout = TimeSpan.FromSeconds(30);
 
+    private const int RoomMaxPlayers = 8;
+
     private readonly CancellationTokenSource _lifetimeCts = new();
 
     private ISession _session;
@@ -30,6 +32,77 @@ public class SessionManager : IDisposable
     // 취소하거나 시간을 넘겨도 SDK가 늦은 입장을 되돌릴 때까지 Connecting으로 남는다.
     public async UniTask CreateOrJoinAsync(string sessionKey, int maxPlayers, CancellationToken cancellationToken)
     {
+        SessionOptions options = new SessionOptions
+        {
+            MaxPlayers = maxPlayers,
+            IsPrivate = true
+        }.WithDistributedAuthorityNetwork();
+
+        await ConnectAsync(
+            async token => await MultiplayerService.Instance.CreateOrJoinSessionAsync(sessionKey, options, token),
+            cancellationToken);
+    }
+
+    // 공개 방을 만들고 들어간다. 조인코드는 CurrentSession.Code로 읽는다.
+    // 취소, 시간 초과, 실패는 CreateOrJoinAsync와 같은 예외로 알린다.
+    public async UniTask CreateRoomAsync(string ownerName, CancellationToken cancellationToken)
+    {
+        SessionOptions options = new SessionOptions
+        {
+            Name = $"{ownerName} 님의 방",
+            MaxPlayers = RoomMaxPlayers
+        }.WithDistributedAuthorityNetwork();
+
+        await ConnectAsync(async token =>
+        {
+            try
+            {
+                return await MultiplayerService.Instance.CreateSessionAsync(options, token);
+            }
+            catch (SessionException) when (token.IsCancellationRequested)
+            {
+                throw new OperationCanceledException(token);
+            }
+        }, cancellationToken);
+    }
+
+    // 조인코드의 방에 들어간다. 방이 없어도 새로 만들지 않는다.
+    // 틀린 코드와 꽉 찬 방은 결과로 돌려주고, 그 밖의 실패는 CreateOrJoinAsync와 같은 예외로 알린다.
+    public async UniTask<JoinByCodeResult> JoinByCodeAsync(string code, CancellationToken cancellationToken)
+    {
+        JoinByCodeResult? failure = null;
+
+        try
+        {
+            await ConnectAsync(async token =>
+            {
+                try
+                {
+                    return await MultiplayerService.Instance.JoinSessionByCodeAsync(code, new JoinSessionOptions(), token);
+                }
+                catch (SessionException) when (token.IsCancellationRequested)
+                {
+                    // 이미 보낸 입장 요청은 취소되지 않아 실패가 늦게 올 수 있다. 그래도 취소로 끝낸다.
+                    throw new OperationCanceledException(token);
+                }
+                catch (SessionException exception)
+                {
+                    failure = FindJoinFailure(exception);
+                    throw;
+                }
+            }, cancellationToken);
+        }
+        catch (SessionException) when (failure.HasValue)
+        {
+            return failure.Value;
+        }
+
+        return JoinByCodeResult.Joined;
+    }
+
+    // 상태 변경, 시간 제한, 실패했을 때의 정리를 맡는다. 세션에 들어가는 방법만 enterSession으로 받는다.
+    private async UniTask ConnectAsync(Func<CancellationToken, UniTask<ISession>> enterSession, CancellationToken cancellationToken)
+    {
         if (State != SessionConnectionState.Disconnected)
         {
             throw new InvalidOperationException($"지금은 세션에 들어갈 수 없습니다. 현재 상태: {State}");
@@ -46,13 +119,7 @@ public class SessionManager : IDisposable
             await LeaveSdkSessionAsync();
             requestCts.Token.ThrowIfCancellationRequested();
 
-            SessionOptions options = new SessionOptions
-            {
-                MaxPlayers = maxPlayers,
-                IsPrivate = true
-            }.WithDistributedAuthorityNetwork();
-
-            _session = await MultiplayerService.Instance.CreateOrJoinSessionAsync(sessionKey, options, requestCts.Token);
+            _session = await enterSession(requestCts.Token);
             _networkManager = NetworkManager.Singleton;
             await WaitForNetworkAsync(requestCts.Token);
         }
@@ -145,6 +212,26 @@ public class SessionManager : IDisposable
     private void OnNetworkStopped(bool isHost)
     {
         LeaveAsync().Forget();
+    }
+
+    // 조인코드와 관계없는 실패면 null이다.
+    // SDK는 없는 방만 따로 알리고, 쓸 수 없는 코드와 꽉 찬 방은 Unknown으로 알려 메시지로 구분한다.
+    // Multiplayer Services 2.6.0에서 확인한 문구이므로 패키지를 올리면 다시 확인한다.
+    private static JoinByCodeResult? FindJoinFailure(SessionException exception)
+    {
+        switch (exception.Error)
+        {
+            case SessionError.SessionNotFound:
+            case SessionError.InvalidParameter:
+                return JoinByCodeResult.InvalidCode;
+            case SessionError.Unknown when exception.Message.Contains("session is full"):
+                return JoinByCodeResult.RoomFull;
+            case SessionError.Unknown when exception.Message.Contains("contains an invalid character")
+                || exception.Message.Contains("lobbyCode in body"):
+                return JoinByCodeResult.InvalidCode;
+            default:
+                return null;
+        }
     }
 
     private void SetState(SessionConnectionState state)
