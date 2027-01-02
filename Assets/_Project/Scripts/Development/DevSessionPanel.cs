@@ -15,7 +15,11 @@ public class DevSessionPanel : MonoBehaviour
     private const Key ConnectKey = Key.F8;
     private const Key LeaveKey = Key.F9;
 
-    private static readonly Rect PanelArea = new(10f, 10f, 420f, 250f);
+    // F1~F12는 UI 시험용 화면이 쓰고 있어 겹치지 않는 글자 키를 쓴다.
+    private const Key CreateRoomKey = Key.M;
+    private const Key JoinRoomKey = Key.J;
+
+    private static readonly Rect PanelArea = new(10f, 10f, 420f, 300f);
 
     // 이 패널만 따로 배치하면 둘 다 null이고 로그인만 할 수 있다.
     private DevConnection _connection;
@@ -79,6 +83,12 @@ public class DevSessionPanel : MonoBehaviour
         DrawSession(bootstrap.SessionManager);
         GUILayout.Label($"오류: {_errorMessage ?? (_connection != null ? _connection.ErrorMessage : null)}");
         GUILayout.Label($"[{SignInKey}] 로그인   [{CancelKey}] 취소" + (_connection != null ? $"   [{ConnectKey}] 접속   [{LeaveKey}] 나가기" : ""));
+
+        if (_connection != null)
+        {
+            GUILayout.Label($"[{CreateRoomKey}] 방 만들기(코드 복사)   [{JoinRoomKey}] 복사한 코드로 입장");
+        }
+
         GUILayout.EndArea();
     }
 
@@ -93,6 +103,18 @@ public class DevSessionPanel : MonoBehaviour
         {
             _errorMessage = null;
             _connection.Connect();
+        }
+
+        if (keyboard[CreateRoomKey].wasPressedThisFrame && !IsBusy)
+        {
+            _errorMessage = null;
+            _connection.CreateRoom();
+        }
+
+        if (keyboard[JoinRoomKey].wasPressedThisFrame && !IsBusy)
+        {
+            _errorMessage = null;
+            _connection.JoinRoom(GUIUtility.systemCopyBuffer);
         }
 
         if (keyboard[LeaveKey].wasPressedThisFrame)
@@ -112,6 +134,7 @@ public class DevSessionPanel : MonoBehaviour
         {
             GUILayout.Label($"인원: {session.PlayerCount}/{session.MaxPlayers}   ClientId: {NetworkManager.Singleton.LocalClientId}");
             GUILayout.Label($"세션 ID: {session.Id}");
+            GUILayout.Label($"방: {session.Name}   조인코드: {session.Code}");
         }
     }
 
