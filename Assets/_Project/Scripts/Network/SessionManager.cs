@@ -4,6 +4,7 @@ using Cysharp.Threading.Tasks;
 using Unity.Netcode;
 using Unity.Services.Lobbies;
 using Unity.Services.Multiplayer;
+using UnityEngine;
 
 // 네트워크 세션의 입장, 퇴장과 연결 상태를 관리한다. 게임 단계는 GameFlowManager가 맡는다.
 // UGS 로그인이 끝난 뒤, 메인 스레드에서만 쓴다.
@@ -24,8 +25,15 @@ public class SessionManager : IDisposable
     // Connected일 때만 값이 있다.
     public ISession CurrentSession => State == SessionConnectionState.Connected ? _session : null;
 
-    // State가 실제로 바뀔 때만 새 값을 알린다.
+    // 내 기기가 판정 담당(세션 오너)인지. 판정 담당은 서비스가 정하며, 나가면 남은 사람에게 넘어간다.
+    // Connected가 아니면 항상 false다.
+    public bool IsJudge { get; private set; }
+
+    // State가 실제로 바뀔 때만 새 값을 알린다. 이때 IsJudge도 이미 새 값이다.
     public event Action<SessionConnectionState> StateChanged;
+
+    // IsJudge가 실제로 바뀔 때만 새 값을 알린다. 이어받았으면 판정 담당의 네트워크 오브젝트는 이미 내 소유다.
+    public event Action<bool> JudgeChanged;
 
     // 같은 키를 쓰는 사람끼리 모이는 비공개 세션에 들어간다. 없으면 만든다.
     // NGO 연결까지 끝나면 돌아온다. 취소하면 OperationCanceledException, 시간을 넘기면 TimeoutException을 던진다.
@@ -136,23 +144,35 @@ public class SessionManager : IDisposable
         }
 
         _networkManager.OnClientStopped += OnNetworkStopped;
+        _networkManager.OnSessionOwnerPromoted += OnSessionOwnerPromoted;
         SetState(SessionConnectionState.Connected);
     }
 
     // 세션에서 나간다. 연결되어 있지 않으면 아무것도 하지 않는다.
     // 실패하면 원인 예외를 던진다. 이때도 네트워크는 이미 끊겼으므로 Disconnected가 된다.
-    public async UniTask LeaveAsync()
+    public UniTask LeaveAsync()
+    {
+        return LeaveAsync(true);
+    }
+
+    // announce가 true면 다른 사람에게 직접 나간다고 알린 뒤 나간다.
+    private async UniTask LeaveAsync(bool announce)
     {
         if (State != SessionConnectionState.Connected)
         {
             return;
         }
 
-        _networkManager.OnClientStopped -= OnNetworkStopped;
+        UnsubscribeNetwork();
         SetState(SessionConnectionState.Disconnecting);
 
         try
         {
+            if (announce)
+            {
+                await AnnounceLeaveAsync();
+            }
+
             await LeaveSdkSessionAsync();
         }
         finally
@@ -165,10 +185,11 @@ public class SessionManager : IDisposable
     public void Dispose()
     {
         StateChanged = null;
+        JudgeChanged = null;
 
         if (_networkManager != null)
         {
-            _networkManager.OnClientStopped -= OnNetworkStopped;
+            UnsubscribeNetwork();
         }
 
         // 게임이 꺼질 때 SDK의 퇴장은 다음 프레임이 필요해 끝나지 못한다. 그러면 서버에 참가 기록이 남아
@@ -197,6 +218,22 @@ public class SessionManager : IDisposable
         }
     }
 
+    // 알리지 못해도 세션에서는 나가야 하므로 오류를 기록만 한다.
+    private static async UniTask AnnounceLeaveAsync()
+    {
+        try
+        {
+            if (PlayerRegistry.Instance != null)
+            {
+                await PlayerRegistry.Instance.AnnounceLeaveAsync();
+            }
+        }
+        catch (Exception exception)
+        {
+            Debug.LogException(exception);
+        }
+    }
+
     private async UniTask LeaveSdkSessionAsync()
     {
         // 추방되거나 세션이 삭제되면 이미 참가자가 아니다. 이때 나가기를 부르면 SDK가 예외를 던진다.
@@ -211,7 +248,35 @@ public class SessionManager : IDisposable
     // 요청하지 않았는데 NGO가 멈춘 경우다. 세션에는 아직 남아 있을 수 있어 함께 나간다.
     private void OnNetworkStopped(bool isHost)
     {
-        LeaveAsync().Forget();
+        LeaveAsync(false).Forget();
+    }
+
+    private void OnSessionOwnerPromoted(ulong sessionOwnerClientId)
+    {
+        if (UpdateJudge())
+        {
+            JudgeChanged?.Invoke(IsJudge);
+        }
+    }
+
+    private void UnsubscribeNetwork()
+    {
+        _networkManager.OnClientStopped -= OnNetworkStopped;
+        _networkManager.OnSessionOwnerPromoted -= OnSessionOwnerPromoted;
+    }
+
+    // 바뀌었으면 true다.
+    private bool UpdateJudge()
+    {
+        bool isJudge = State == SessionConnectionState.Connected && _networkManager.LocalClient.IsSessionOwner;
+
+        if (IsJudge == isJudge)
+        {
+            return false;
+        }
+
+        IsJudge = isJudge;
+        return true;
     }
 
     // 조인코드와 관계없는 실패면 null이다.
@@ -242,6 +307,12 @@ public class SessionManager : IDisposable
         }
 
         State = state;
+        bool judgeChanged = UpdateJudge();
         StateChanged?.Invoke(state);
+
+        if (judgeChanged)
+        {
+            JudgeChanged?.Invoke(IsJudge);
+        }
     }
 }

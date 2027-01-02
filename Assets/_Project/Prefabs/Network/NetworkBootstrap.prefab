@@ -122,3 +122,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameBootstrap
   _useDevelopmentLogin: 0
   _startGameFlow: 1
+  _playerRegistryPrefab: {fileID: 6081751887825435352, guid: 0a576c14fe12d4730bcb0afb899ae8db, type: 3}
